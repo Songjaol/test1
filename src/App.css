@@ -120,6 +120,26 @@ mark.active { outline: 2px solid var(--ink); }
 .loading { padding: 24px; border: 2px dashed var(--line); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: 0.5; } }
 
+/* 계정 */
+.auth { max-width: 520px; }
+.auth form { display: grid; gap: 18px; margin-top: 24px; }
+.auth form .big { justify-self: start; }
+.auth .notice, .auth .actions { margin-top: 20px; }
+.auth h1 + p { margin-top: 12px; }
+.auth .error { margin-top: 12px; }
+.auth-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; }
+.auth-links .text { text-decoration: underline; }
+.consent { display: flex; align-items: flex-start; gap: 10px; }
+.consent input { flex: none; width: 22px; height: 22px; margin: 2px 0 0; }
+button:disabled { opacity: 0.5; cursor: default; }
+.member-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; }
+.invite { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.invite input { flex: 1; height: 44px; padding-inline: 10px; border: 1px solid #a5a5ae; border-radius: 8px; }
+.invite .hint { flex-basis: 100%; }
+.members small { color: var(--soft); font-size: 14px; font-weight: 400; }
+.account { margin-top: 48px; padding-top: 20px; border-top: 2px solid var(--ink); }
+.account .actions { margin-top: 12px; }
+
 /* 캘린더 */
 .calendar { display: grid; grid-template-columns: 2fr 1fr; gap: 40px; }
 .cal-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
@@ -162,7 +182,9 @@ mark.active { outline: 2px solid var(--ink); }
   .lightbox-bar { gap: 4px; padding-inline: 8px; }
   .lightbox-bar button { padding-inline: 9px; }
   .lightbox-bar span { min-width: 42px; font-size: 14px; }
-  .top nav button { padding-inline: 10px; }
+  .top nav button { padding-inline: 8px; }
+  .top .wrap { gap: 8px; }
+  .brand { font-size: 16px; white-space: nowrap; }
   .cell { min-height: 60px; padding: 4px; }
   .event em { display: none; }
   .event { display: inline-flex; margin-left: 4px; }

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { onRequest } from '../functions/api/extract';
 
-const env = { OPENAI_API_KEY: 'test-key' };
+const env = { OPENAI_API_KEY: 'test-key', SUPABASE_URL: '' };
+const withLogin = { ...env, SUPABASE_URL: 'https://db.test', SUPABASE_KEY: 'pub' };
 const image = { name: 'a.jpg', dataUrl: 'data:image/jpeg;base64,AAAA' };
 const item = { todo: '납부', due: '2027-01-08', time: '09:00', supplies: ['신분증'], amount: 1000, evidence: {} };
 
@@ -68,4 +69,30 @@ test.each([
   const response = await call(image);
   expect(response.status).toBe(status);
   expect(await response.text()).not.toContain('test-key');
+});
+
+test('로그인하지 않으면 추출하지 않는다', async () => {
+  expect((await call(image, { env: withLogin })).status).toBe(401);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test('로그인한 사용자의 횟수를 줄인 뒤 추출한다', async () => {
+  fetch.mockResolvedValueOnce(Response.json(19)).mockResolvedValueOnce(answer([item]));
+  const response = await call(image, { env: withLogin, headers: { authorization: 'Bearer user-token' } });
+  expect(response.status).toBe(200);
+  const [url, options] = fetch.mock.calls[0];
+  expect(url).toBe('https://db.test/rest/v1/rpc/use_extraction');
+  expect(options.headers).toMatchObject({ apikey: 'pub', Authorization: 'Bearer user-token' });
+  expect(JSON.stringify(fetch.mock.calls[1])).not.toContain('user-token');
+});
+
+test.each([
+  ['횟수를 다 씀', () => Response.json(-1), 429],
+  ['만료된 로그인', () => Response.json({}, { status: 401 }), 401],
+  ['데이터베이스 오류', () => Response.json({}, { status: 500 }), 503],
+])('%s이면 OpenAI를 부르지 않는다', async (_, make, status) => {
+  fetch.mockResolvedValue(make());
+  const response = await call(image, { env: withLogin, headers: { authorization: 'Bearer t' } });
+  expect(response.status).toBe(status);
+  expect(fetch).toHaveBeenCalledTimes(1);
 });

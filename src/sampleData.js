@@ -1,4 +1,4 @@
-// 화면 확인용 예시 데이터. 서버와 추출 기능이 연결되면 이 파일을 대체한다.
+// 로그인하지 않은 체험 화면에 보이는 예시 데이터
 import { addDays, formatDate, parseYmd, today } from './dates';
 
 export const COLORS = ['#16161a', '#2f5bea', '#d6336c', '#0b7a5b', '#8a4fd3', '#b45309'];

@@ -1,0 +1,83 @@
+// 로컬 Supabase에서 가족 사이의 접근 권한을 확인한다.
+// 실행: npx supabase start 후  SB_URL=... SB_KEY=... SB_SECRET=... node supabase/tests/rls.mjs
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import console from 'node:console';
+import process from 'node:process';
+import { createClient } from '@supabase/supabase-js';
+
+const { SB_URL, SB_KEY, SB_SECRET } = process.env;
+assert.match(SB_URL, /127\.0\.0\.1|localhost/, '로컬에서만 실행하세요.');
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(SB_URL, SB_SECRET, options);
+
+async function person(label) {
+  const email = `${label}-${randomUUID()}@example.com`;
+  const password = randomUUID();
+  assert.ifError((await admin.auth.admin.createUser({ email, password, email_confirm: true })).error);
+  const client = createClient(SB_URL, SB_KEY, options);
+  assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
+  return client;
+}
+const ok = async (query) => {
+  const { data, error } = await query;
+  assert.ifError(error);
+  return data;
+};
+const denied = async (query, label) => assert.ok((await query).error, `${label}: 막혀야 한다`);
+const entry = (household_id, owner, shared) => ({ id: randomUUID(), household_id, todo: '시험', due: '2027-01-08', owner, shared });
+
+const [mom, dad, stranger] = await Promise.all([person('mom'), person('dad'), person('stranger')]);
+const guest = createClient(SB_URL, SB_KEY, options);
+await Promise.all([ok(mom.rpc('create_household', { my_name: '엄마' })), ok(stranger.rpc('create_household', { my_name: '남' }))]);
+await denied(mom.rpc('create_household', { my_name: '또' }), '가족 두 개 만들기');
+const [me] = await ok(mom.from('members').select());
+const home = me.household_id;
+const seat = await ok(mom.from('members').insert({ household_id: home, name: '아빠', color: '#2f5bea' }).select().single());
+
+// 로그인하지 않은 사람
+for (const table of ['households', 'members', 'entries']) await denied(guest.from(table).select(), `비로그인 ${table}`);
+await denied(guest.rpc('use_extraction'), '비로그인 추출');
+
+// 다른 가족
+const secret = entry(home, me.id, [me.id]);
+const together = entry(home, me.id, [me.id, seat.id]);
+await ok(mom.from('entries').insert([secret, together]));
+assert.equal((await ok(stranger.from('entries').select())).length, 0);
+assert.equal((await ok(stranger.from('members').select())).length, 1);
+await denied(stranger.from('entries').insert(entry(home, me.id, [me.id])), '남의 가족에 할 일 넣기');
+await denied(stranger.from('members').insert({ household_id: home, name: '침입', color: '#000000' }), '남의 가족에 구성원 넣기');
+await denied(stranger.rpc('create_invite', { for_member: seat.id }), '남의 가족 초대 만들기');
+assert.equal((await ok(stranger.from('entries').update({ done: true }).eq('id', together.id).select())).length, 0);
+assert.equal((await ok(stranger.from('entries').delete().eq('id', together.id).select())).length, 0);
+await denied(mom.from('members').insert({ household_id: home, name: '위장', color: '#000000', user_id: randomUUID() }), '계정 사칭');
+await denied(mom.from('members').update({ household_id: randomUUID() }).eq('id', me.id), '가족 옮기기');
+
+// 초대는 한 번만 쓸 수 있고, 새로 만들면 이전 것은 무효다
+const old = await ok(mom.rpc('create_invite', { for_member: seat.id }));
+const code = await ok(mom.rpc('create_invite', { for_member: seat.id }));
+await denied(dad.rpc('accept_invite', { invite_code: old }), '이전 초대');
+await denied(stranger.rpc('accept_invite', { invite_code: code }), '이미 가족이 있는 사람');
+await ok(dad.rpc('accept_invite', { invite_code: code }));
+const late = await person('late');
+await denied(late.rpc('accept_invite', { invite_code: code }), '쓴 초대');
+await denied(late.schema('private').from('invites').select(), '초대 목록 조회');
+
+// 가족이라도 함께 보기로 한 할 일만 보인다
+assert.deepEqual((await ok(dad.from('entries').select())).map((e) => e.id), [together.id]);
+await ok(dad.from('entries').update({ done: true }).eq('id', together.id));
+assert.equal((await ok(mom.from('entries').select().eq('id', together.id).single())).done, true);
+
+// 하루 한도: 동시에 불러도 20번을 넘지 않는다
+const left = await Promise.all(Array.from({ length: 25 }, () => ok(late.rpc('use_extraction'))));
+assert.equal(left.filter((n) => n >= 0).length, 20);
+
+// 탈퇴: 마지막 사람이 나가면 가족 데이터가 사라진다
+await ok(mom.rpc('delete_account'));
+assert.equal((await ok(dad.from('members').select())).length, 2);
+await ok(dad.rpc('leave_household'));
+assert.equal((await ok(admin.auth.admin.listUsers({ perPage: 1000 }))).users.some((u) => u.email?.startsWith('mom-') && u.id === me.user_id), false);
+await ok(late.rpc('create_household', { my_name: '새' }));
+assert.equal((await ok(late.from('entries').select())).length, 0);
+console.log('권한 시험을 모두 통과했습니다.');
+process.exit(0);

@@ -1,5 +1,7 @@
 // POST /api/extract  { name, dataUrl } -> { items: [...] }
 // OPENAI_API_KEY는 Cloudflare Pages의 Secret(로컬은 .dev.vars)에서만 읽는다.
+import { SUPABASE_KEY, SUPABASE_URL } from '../../shared/supabase.js';
+
 const DEFAULT_MODEL = 'gpt-6.1-terra';
 const MAX_BODY = 7_500_000; // base64로 부풀린 5MB 파일이 들어가는 크기
 const MAX_ITEMS = 10;
@@ -66,6 +68,31 @@ function cleanItem(item) {
   };
 }
 
+// 로그인을 확인하고 오늘 쓸 수 있는 횟수를 하나 줄인다. 문제가 있으면 거절 응답을 돌려준다.
+async function checkQuota(request, env) {
+  const url = env.SUPABASE_URL ?? SUPABASE_URL;
+  const key = env.SUPABASE_KEY ?? SUPABASE_KEY;
+  if (!url || !key) return null; // 아직 Supabase를 연결하지 않은 상태
+  const authorization = request.headers.get('authorization');
+  if (!authorization?.startsWith('Bearer ')) return fail(401, '로그인한 뒤 사용할 수 있어요.');
+  try {
+    const response = await fetch(`${url}/rest/v1/rpc/use_extraction`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: authorization, 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(10_000),
+      body: '{}',
+    });
+    if (response.status === 401 || response.status === 403) return fail(401, '로그인이 만료됐어요. 다시 로그인해 주세요.');
+    const left = response.ok ? await response.json() : null;
+    if (!Number.isInteger(left)) throw new Error(`status ${response.status}`);
+    return left < 0 ? fail(429, '오늘 쓸 수 있는 자동 추출 횟수를 다 썼어요. 내일 다시 써 주세요.') : null;
+  } catch (error) {
+    // 확인하지 못하면 비용이 생기지 않도록 거절한다.
+    console.error('Quota check failed', error.message);
+    return fail(503, '사용 횟수를 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+  }
+}
+
 async function readBody(request) {
   if (Number(request.headers.get('content-length')) > MAX_BODY) return { tooLarge: true };
   const text = await request.text();
@@ -88,6 +115,9 @@ export async function onRequest({ request, env }) {
   if (tooLarge) return fail(413, '파일이 너무 커요. 5MB 이하로 올려 주세요.');
   const type = typeof dataUrl === 'string' && dataUrl.match(DATA_URL)?.[1];
   if (!type) return fail(400, '사진이나 PDF 파일만 읽을 수 있어요.');
+
+  const refused = await checkQuota(request, env);
+  if (refused) return refused;
 
   const file =
     type === 'application/pdf'

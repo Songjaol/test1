@@ -1,3 +1,5 @@
+import { supabase } from './supabase';
+
 const MAX_PIXELS = 4_000_000;
 const MAX_PDF = 5_000_000;
 
@@ -35,11 +37,14 @@ export async function extractItems(file, signal) {
   if (isPdf && file.size > MAX_PDF) throw new Error('PDF가 너무 커요. 5MB 이하로 올려 주세요.');
   const dataUrl = await (isPdf ? readDataUrl(file) : shrinkImage(file));
 
+  const session = supabase && (await supabase.auth.getSession()).data.session;
+  const login = session ? { Authorization: `Bearer ${session.access_token}` } : {};
+
   let response;
   try {
     response = await fetch('/api/extract', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...login },
       body: JSON.stringify({ name: file.name, dataUrl }),
       signal,
     });

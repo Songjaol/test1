@@ -1,3 +1,4 @@
+import process from "node:process";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { sitePages } from "./site/plugin.js";
@@ -25,7 +26,7 @@ export default defineConfig({
     }),
   ],
   // 개발 중 /api 요청은 `npm run api`로 띄운 Pages Functions로 보낸다.
-  server: { proxy: { '/api': 'http://127.0.0.1:8788' } },
+  server: { proxy: { '/api': `http://127.0.0.1:${process.env.API_PORT ?? 8788}` } },
   test: {
     globals: true,
     environment: 'jsdom',

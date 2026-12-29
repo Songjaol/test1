@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import App from './App';
 import { extractItems } from './extract';
 
+vi.mock('./supabase', () => ({ supabase: null }));
 vi.mock('./extract', () => ({ extractItems: vi.fn() }));
 
 beforeEach(() => {

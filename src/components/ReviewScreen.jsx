@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import SourceView from './SourceView';
 
-const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const newId = () => crypto.randomUUID();
 
-function toDraft(item, members) {
+function toDraft(item, members, meId) {
   return {
     id: item.id ?? newId(),
     todo: item.todo ?? '',
@@ -12,7 +12,7 @@ function toDraft(item, members) {
     suppliesText: (item.supplies ?? []).map((s) => s.name ?? s).join(', '),
     previousSupplies: item.id ? item.supplies : [],
     amount: item.amount ?? null,
-    owner: item.owner ?? members[0].id,
+    owner: item.owner ?? meId,
     shared: item.shared ?? members.map((m) => m.id),
     done: item.done ?? false,
     evidence: item.evidence ?? {},
@@ -41,8 +41,8 @@ function heading(editing, status) {
   return '이렇게 정리했어요';
 }
 
-function ReviewScreen({ source, items, editing, status, error, members, onSave, onDelete, onCancel, onRetry }) {
-  const [drafts, setDrafts] = useState(() => items.map((item) => toDraft(item, members)));
+function ReviewScreen({ source, items, editing, status, error, members, meId, saving, onSave, onDelete, onCancel, onRetry }) {
+  const [drafts, setDrafts] = useState(() => items.map((item) => toDraft(item, members, meId)));
   const [active, setActive] = useState(null);
 
   const update = (id, patch) => setDrafts((ds) => ds.map((d) => (d.id === id ? { ...d, ...patch } : d)));
@@ -147,7 +147,7 @@ function ReviewScreen({ source, items, editing, status, error, members, onSave, 
                       <input
                         type="checkbox"
                         checked={d.shared.includes(m.id)}
-                        disabled={m.id === d.owner}
+                        disabled={m.id === d.owner || m.id === meId}
                         onChange={(e) =>
                           update(d.id, {
                             shared: e.target.checked ? [...d.shared, m.id] : d.shared.filter((id) => id !== m.id),
@@ -167,11 +167,11 @@ function ReviewScreen({ source, items, editing, status, error, members, onSave, 
             );
           })}
           <div className="actions">
-            <button className="primary big">{editing ? '저장' : `${drafts.length}건 캘린더에 넣기`}</button>
+            <button className="primary big" disabled={saving}>{editing ? '저장' : `${drafts.length}건 캘린더에 넣기`}</button>
             {editing ? (
-              <button type="button" className="danger" onClick={() => onDelete(drafts[0].id)}>삭제</button>
+              <button type="button" className="danger" disabled={saving} onClick={() => onDelete(drafts[0].id)}>삭제</button>
             ) : (
-              <button type="button" onClick={() => setDrafts((ds) => [...ds, toDraft({}, members)])}>할 일 추가</button>
+              <button type="button" onClick={() => setDrafts((ds) => [...ds, toDraft({}, members, meId)])}>할 일 추가</button>
             )}
           </div>
         </form>
