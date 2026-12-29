@@ -4,12 +4,21 @@ export const MAX_PAGES = 20;
 
 let latest = null; // 같은 문서를 다시 그리지 않도록 마지막 결과만 기억한다.
 
+let failures = 0;
+
+// 해시가 붙은 파일은 새로 배포하면 사라져서 열려 있던 탭이 못 찾는다. 그래서 이름이 바뀌지 않는 주소를 쓴다.
+// 브라우저가 불러오기 실패를 기억할 수 있어, 실패한 뒤에는 주소를 바꿔 다시 요청한다.
+function loadPdfjs() {
+  const url = `/pdfjs/build/pdf.min.mjs${failures ? `?retry=${failures}` : ''}`;
+  return import(/* @vite-ignore */ url).catch((error) => {
+    failures += 1;
+    throw error;
+  });
+}
+
 async function render(url) {
-  const [pdfjs, worker] = await Promise.all([
-    import('pdfjs-dist/legacy/build/pdf.min.mjs'),
-    import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
-  ]);
-  pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+  const pdfjs = await loadPdfjs();
+  pdfjs.GlobalWorkerOptions.workerSrc = '/pdfjs/build/pdf.worker.min.mjs';
   // 한글 글꼴이 포함되지 않은 PDF와 스캔 문서에 필요한 파일. vite.config.js에서 복사한다.
   const task = pdfjs.getDocument({
     url,
@@ -36,6 +45,13 @@ async function render(url) {
 }
 
 export function renderPdf(url) {
-  if (latest?.url !== url) latest = { url, result: render(url) };
+  if (latest?.url !== url) {
+    const entry = { url, result: render(url) };
+    latest = entry;
+    // 실패는 기억하지 않아야 다시 열 수 있다.
+    entry.result.catch(() => {
+      if (latest === entry) latest = null;
+    });
+  }
   return latest.result;
 }

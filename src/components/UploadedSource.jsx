@@ -2,9 +2,15 @@ import { useEffect, useState } from 'react';
 import { renderPdf } from '../pdf';
 import Lightbox from './Lightbox';
 
+const REASONS = {
+  PasswordException: '비밀번호가 걸린 PDF라 열 수 없어요. 비밀번호를 푼 파일이나 화면 캡처를 올려 주세요.',
+  InvalidPDFException: '파일이 손상되어 열 수 없어요.',
+};
+
 function UploadedSource({ source }) {
   const [pages, setPages] = useState(() => (source.isImage ? { images: [source.url], total: 1 } : null));
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState(null); // 실패한 오류
+  const [attempt, setAttempt] = useState(0);
   const [open, setOpen] = useState(null); // 크게 보고 있는 쪽
 
   useEffect(() => {
@@ -12,12 +18,12 @@ function UploadedSource({ source }) {
     let ignore = false;
     renderPdf(source.url).then(
       (result) => !ignore && setPages(result),
-      () => !ignore && setFailed(true)
+      (error) => !ignore && setFailed(error)
     );
     return () => {
       ignore = true;
     };
-  }, [source]);
+  }, [source, attempt]);
 
   const link = (
     <a className="source-file" href={source.url} target="_blank" rel="noreferrer">
@@ -25,7 +31,26 @@ function UploadedSource({ source }) {
     </a>
   );
 
-  if (failed) return <><p>PDF 미리보기를 만들지 못했어요.</p>{link}</>;
+  if (failed) {
+    const reason = REASONS[failed.name];
+    return (
+      <div role="alert">
+        <p>{reason ?? 'PDF 미리보기를 만들지 못했어요.'}</p>
+        {!reason && (
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(null);
+              setAttempt(attempt + 1);
+            }}
+          >
+            미리보기 다시 열기
+          </button>
+        )}
+        <p>{link}</p>
+      </div>
+    );
+  }
   if (!pages) return <p role="status">PDF를 여는 중이에요.</p>;
 
   return (

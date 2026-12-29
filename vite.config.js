@@ -6,13 +6,20 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 export default defineConfig({
   plugins: [
     react(),
-    // PDF 미리보기(src/pdf.js)가 실행 중에 불러오는 글꼴과 디코더
+    // PDF 미리보기(src/pdf.js)가 실행 중에 불러오는 pdf.js 본체, 글꼴, 디코더
     viteStaticCopy({
-      targets: ['cmaps', 'standard_fonts', 'wasm'].map((dir) => ({
-        src: `node_modules/pdfjs-dist/${dir}/*`,
-        dest: 'pdfjs',
-        rename: { stripBase: 2 },
-      })),
+      targets: [
+        ...['cmaps', 'standard_fonts', 'wasm'].map((dir) => ({
+          src: `node_modules/pdfjs-dist/${dir}/*`,
+          dest: 'pdfjs',
+          rename: { stripBase: 2 },
+        })),
+        {
+          src: 'node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.min.mjs',
+          dest: 'pdfjs',
+          rename: { stripBase: 3 },
+        },
+      ],
     }),
   ],
   // 개발 중 /api 요청은 `npm run api`로 띄운 Pages Functions로 보낸다.
