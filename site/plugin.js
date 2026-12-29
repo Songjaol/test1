@@ -23,6 +23,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:url" content="${url}">
 <meta property="og:locale" content="ko_KR">`}
 <meta name="google-adsense-account" content="${site.adsense}">
+<meta name="naver-site-verification" content="a59860bdd09f7ce5c5d7d468d37752553004583e">
 ${page.ads ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsense}" crossorigin="anonymous"></script>` : ''}
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
