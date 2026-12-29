@@ -31,7 +31,7 @@ ${page.ads ? `<script async src="https://pagead2.googlesyndication.com/pagead/js
 </head>
 <body>
 <a class="skip" href="#content">본문으로 건너뛰기</a>
-<header><div class="wrap"><a class="brand" href="/">${site.name}</a><nav aria-label="주 메뉴">${links(NAV)}<a class="go" href="/app">도구 열기</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="/">${site.name}</a><nav aria-label="주 메뉴">${links(NAV)}<a class="go" href="/app">내 캘린더 열기</a></nav></div></header>
 <div id="content">${page.body.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')}</div>
 <footer><div class="wrap"><nav aria-label="사이트 정보">${links(FOOT)}</nav><p>© ${site.updated.slice(0, 4)} ${site.operator || site.name}</p></div></footer>
 </body>
