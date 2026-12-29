@@ -6,6 +6,7 @@ import ReviewScreen from './ReviewScreen';
 import UploadZone from './UploadZone';
 import { today } from '../dates';
 import { extractItems } from '../extract';
+import { downloadIcs } from '../ics';
 import { COLORS, makeSamples } from '../sampleData';
 
 const TABS = [
@@ -17,7 +18,7 @@ const TABS = [
 const byDue = (a, b) => `${a.due} ${a.time}`.localeCompare(`${b.due} ${b.time}`);
 
 // store가 없으면 체험 화면이고, 있으면 바꾼 내용을 데이터베이스에 저장한다.
-function Workspace({ family, store, account, onLogin }) {
+function Workspace({ family, store, account, onLogin, message = '' }) {
   const [tab, setTab] = useState('home');
   const [entries, setEntries] = useState(() => [...family.entries].sort(byDue));
   const [members, setMembers] = useState(family.members);
@@ -27,7 +28,7 @@ function Workspace({ family, store, account, onLogin }) {
   const [selected, setSelected] = useState(today);
   const [review, setReview] = useState(null); // { source, items, editing, file, status, error }
   const request = useRef(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useState(message);
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -104,7 +105,15 @@ function Workspace({ family, store, account, onLogin }) {
     const before = entries.find((e) => e.id === next.id);
     setEntries((es) => es.map((e) => (e.id === next.id ? next : e)));
     persist(() => store.update(before, next));
+    if (next.done && !before.done) setToast({ text: '끝낸 일로 옮겼어요.', undo: next.id });
   }
+
+  function undoDone(id) {
+    const entry = entries.find((e) => e.id === id);
+    if (entry) changeEntry({ ...entry, done: false });
+    setToast('');
+  }
+  const addEntry = (due = '') => setReview({ source: null, items: [{ due }], editing: false });
   const editEntry = (entry) => setReview({ source: entry.source, items: [entry], editing: true });
 
   function cancelReview() {
@@ -151,6 +160,17 @@ function Workspace({ family, store, account, onLogin }) {
     return url;
   }
 
+  function goHome() {
+    setTab('home');
+    window.scrollTo(0, 0);
+  }
+
+  function exportCalendar() {
+    const open = entries.filter((e) => !e.done);
+    if (open.length) downloadIcs(open);
+    else setToast('달력으로 보낼 할 일이 없어요.');
+  }
+
   const shared = { entries, members, onChange: changeEntry, onEdit: editEntry };
 
   return (
@@ -158,12 +178,13 @@ function Workspace({ family, store, account, onLogin }) {
       {!review && (
         <header className="top">
           <div className="wrap">
-            <strong className="brand">가족 알림장</strong>
+            <button className="brand" aria-label="가족 알림장 홈으로" onClick={goHome}>가족 알림장</button>
             <nav aria-label="주 메뉴">
               {TABS.map(([id, label]) => (
                 <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
               ))}
               {onLogin && <button onClick={() => onLogin()}>로그인</button>}
+              {account && <button onClick={account.onLogout}>로그아웃</button>}
             </nav>
           </div>
         </header>
@@ -185,10 +206,10 @@ function Workspace({ family, store, account, onLogin }) {
           {tab === 'home' && (
             <>
               <UploadZone samples={samples} onFile={openFile} onSample={(s) => setReview({ source: s, items: s.items, editing: false })} />
-              <HomeView {...shared} />
+              <HomeView {...shared} onAdd={() => addEntry()} />
             </>
           )}
-          {tab === 'calendar' && <CalendarView {...shared} selected={selected} onSelect={setSelected} />}
+          {tab === 'calendar' && <CalendarView {...shared} selected={selected} onSelect={setSelected} onAdd={addEntry} onExport={exportCalendar} />}
           {tab === 'family' && (
             <FamilyView
               entries={entries}
@@ -208,13 +229,18 @@ function Workspace({ family, store, account, onLogin }) {
           )}
           {/* 이 화면의 일정이 사라지지 않도록 새 창에서 연다. */}
           <footer className="wrap app-links">
-            {[['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']].map(
+            {[['/', '서비스 소개'], ['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']].map(
               ([href, text]) => <a key={href} href={href} target="_blank" rel="noreferrer">{text}</a>
             )}
           </footer>
         </>
       )}
-      <div className="toast" role="status">{toast && <span>{toast}</span>}</div>
+      <div className="toast" role="status">{toast && (
+        <span>
+          {toast.text ?? toast}
+          {toast.undo && <button onClick={() => undoDone(toast.undo)}>되돌리기</button>}
+        </span>
+      )}</div>
     </>
   );
 }

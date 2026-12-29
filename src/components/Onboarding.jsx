@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { acceptInvite, createHousehold } from '../db';
 
 // 로그인했지만 아직 가족이 없는 사람에게 보인다.
-function Onboarding({ invite, onInviteDone, onReady, onLogout }) {
-  const [name, setName] = useState('');
+function Onboarding({ invite, onInviteDone, onReady, suggestedName, onLogout, onWithdraw }) {
+  const [name, setName] = useState(() => (suggestedName ?? '').slice(0, 12));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -54,7 +54,7 @@ function Onboarding({ invite, onInviteDone, onReady, onLogout }) {
         </form>
       )}
       {error && <p role="alert" className="error">{error}</p>}
-      <p className="auth-links"><button className="text" onClick={onLogout}>로그아웃</button></p>
+      <p className="auth-links"><button className="text" onClick={onLogout}>로그아웃</button> <button className="text" onClick={onWithdraw}>회원 탈퇴</button></p>
     </main>
   );
 }

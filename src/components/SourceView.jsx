@@ -1,8 +1,6 @@
 import UploadedSource from './UploadedSource';
 
 function SourceView({ source, active }) {
-  if (!source) return <p className="empty">직접 넣은 항목이라 원본이 없어요.</p>;
-
   if (source.url) return <UploadedSource key={source.url} source={source} />;
 
   return (

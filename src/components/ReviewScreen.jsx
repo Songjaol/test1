@@ -34,8 +34,9 @@ function toEntry({ suppliesText, previousSupplies, evidence: _, ...draft }, sour
 
 const Evidence = ({ text }) => (text ? <small className="evidence">원문: “{text}”</small> : null);
 
-function heading(editing, status) {
+function heading(editing, status, source) {
   if (editing) return '할 일 수정';
+  if (!source) return '할 일 직접 추가';
   if (status === 'loading') return '내용을 읽고 있어요';
   if (status === 'error' || status === 'empty') return '원본을 보며 적어 주세요';
   return '이렇게 정리했어요';
@@ -55,7 +56,7 @@ function ReviewScreen({ source, items, editing, status, error, members, meId, sa
   return (
     <main className="wrap review">
       <button className="text" onClick={onCancel}>← 돌아가기</button>
-      <h1>{heading(editing, status)}</h1>
+      <h1>{heading(editing, status, source)}</h1>
       {status === 'done' && <p className="notice">자동으로 읽은 내용이라 틀릴 수 있어요. 날짜와 금액은 원본과 꼭 비교해 주세요.</p>}
       {status === 'empty' && <p className="notice">문서에서 할 일을 찾지 못했어요. 필요하면 직접 적어 주세요.</p>}
       {status === 'error' && (
@@ -64,10 +65,12 @@ function ReviewScreen({ source, items, editing, status, error, members, meId, sa
           <button type="button" onClick={onRetry}>다시 시도</button>
         </div>
       )}
-      <div className="review-grid">
-        <section className="source" aria-label="원본">
-          <SourceView source={source} active={active} />
-        </section>
+      <div className={source ? 'review-grid' : 'review-only'}>
+        {source && (
+          <section className="source" aria-label="원본">
+            <SourceView source={source} active={active} />
+          </section>
+        )}
         {status === 'loading' ? (
           <p className="loading" role="status">할 일, 마감일, 준비물, 금액을 찾는 중이에요. 잠시만 기다려 주세요.</p>
         ) : (

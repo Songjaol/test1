@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { formatDate, monthCells, parseYmd, today, toYmd } from '../dates';
 import TaskRow from './TaskRow';
 
-function CalendarView({ entries, members, selected, onSelect, onChange, onEdit }) {
+function CalendarView({ entries, members, selected, onSelect, onChange, onEdit, onAdd, onExport }) {
   const [month, setMonth] = useState(() => {
     const d = parseYmd(selected);
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -57,9 +57,13 @@ function CalendarView({ entries, members, selected, onSelect, onChange, onEdit }
             );
           })}
         </div>
+        <p className="export">
+          <button onClick={onExport}>다른 달력으로 내보내기</button>
+          <span className="hint">끝내지 않은 할 일을 휴대전화 달력이나 구글 캘린더에서 열 수 있는 파일로 받아요.</span>
+        </p>
       </section>
       <section className="day">
-        <h2>{formatDate(selected)}</h2>
+        <h2>{formatDate(selected)} <button onClick={() => onAdd(selected)}>이날에 추가</button></h2>
         {dayEntries.length ? (
           <ul>{dayEntries.map((e) => <TaskRow key={e.id} entry={e} members={members} onChange={onChange} onEdit={onEdit} />)}</ul>
         ) : (

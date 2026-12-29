@@ -95,3 +95,27 @@ test('할 일을 수정하고 삭제한다', async () => {
   await user.click(screen.getByRole('button', { name: '삭제' }));
   expect(screen.queryByRole('button', { name: '전기요금 납부' })).not.toBeInTheDocument();
 });
+
+test('직접 추가하고 검색하고 홈으로 돌아간다', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole('button', { name: '직접 추가' }));
+  await user.type(screen.getByLabelText('할 일'), '세탁소 들르기');
+  await user.type(screen.getByLabelText('마감일'), '2027-03-02');
+  await user.click(screen.getByRole('button', { name: '1건 캘린더에 넣기' }));
+  await user.click(screen.getByRole('button', { name: '가족 알림장 홈으로' }));
+  await user.type(screen.getByLabelText('할 일 검색'), '세탁소');
+  expect(screen.getByRole('button', { name: '세탁소 들르기' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '전기요금 납부' })).not.toBeInTheDocument();
+});
+
+test('끝낸 일은 접혀 있다가 누르면 보인다', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByLabelText('전기요금 납부 완료'));
+  expect(screen.queryByRole('button', { name: '전기요금 납부' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '보기' }));
+  expect(screen.getByRole('button', { name: '전기요금 납부' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '되돌리기' }));
+  expect(screen.getByLabelText('전기요금 납부 완료')).not.toBeChecked();
+});

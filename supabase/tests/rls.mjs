@@ -72,9 +72,18 @@ assert.equal((await ok(mom.from('entries').select().eq('id', together.id).single
 const left = await Promise.all(Array.from({ length: 25 }, () => ok(late.rpc('use_extraction'))));
 assert.equal(left.filter((n) => n >= 0).length, 20);
 
+// 탈퇴하면 남은 가족이 볼 수 없는 할 일은 지워지고, 함께 보던 할 일은 남는다
+const kid = await ok(mom.from('members').insert({ household_id: home, name: '첫째', color: '#0b7a5b' }).select().single());
+const kidOnly = entry(home, kid.id, [me.id, kid.id]);
+await ok(mom.from('entries').insert(kidOnly));
+const heir = await person('heir');
+
 // 탈퇴: 마지막 사람이 나가면 가족 데이터가 사라진다
 await ok(mom.rpc('delete_account'));
-assert.equal((await ok(dad.from('members').select())).length, 2);
+assert.equal((await ok(dad.from('members').select())).length, 3);
+await ok(heir.rpc('accept_invite', { invite_code: await ok(dad.rpc('create_invite', { for_member: me.id })) }));
+assert.deepEqual((await ok(heir.from('entries').select())).map((e) => e.id), [together.id]);
+await ok(heir.rpc('delete_account'));
 await ok(dad.rpc('leave_household'));
 assert.equal((await ok(admin.auth.admin.listUsers({ perPage: 1000 }))).users.some((u) => u.email?.startsWith('mom-') && u.id === me.user_id), false);
 await ok(late.rpc('create_household', { my_name: '새' }));

@@ -5,6 +5,6 @@ export const site = {
   operator: '송자올', // 운영자 이름 또는 운영 이름
   email: 'thd011124@gmail.com', // 공개 문의 이메일
   databaseRegion: '일본(도쿄)', // Supabase 프로젝트를 만든 지역. 개인정보처리방침에 표시된다.
-  updated: '2026-12-29',
+  updated: '2026-12-30',
   adsense: 'ca-pub-1194852245134614',
 };

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { loadProviders, signInWith } from '../social';
 import { supabase } from '../supabase';
 
 const ERRORS = {
@@ -27,6 +28,25 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
   const [error, setError] = useState('');
   const [sent, setSent] = useState('');
   const [busy, setBusy] = useState(false);
+  const [providers, setProviders] = useState([]);
+
+  useEffect(() => {
+    let ignore = false;
+    loadProviders().then((list) => !ignore && setProviders(list));
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  async function social(provider) {
+    setBusy(true);
+    setError('');
+    const { error: failure } = await signInWith(provider); // 성공하면 로그인 회사의 화면으로 넘어간다.
+    if (failure) {
+      setError('로그인 화면을 열지 못했어요. 잠시 후 다시 시도해 주세요.');
+      setBusy(false);
+    }
+  }
 
   function change(next) {
     setMode(next);
@@ -98,6 +118,19 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
           {error && <p role="alert" className="error">{error}</p>}
           <button className="primary big" disabled={busy}>{TEXT[mode].button}</button>
         </form>
+      )}
+      {!sent && providers.length > 0 && (mode === 'login' || mode === 'signup') && (
+        <section className="social" aria-label="다른 계정으로 로그인">
+          <p>또는</p>
+          {providers.map((p) => (
+            <button key={p.id} className={p.id} disabled={busy} onClick={() => social(p)}>{p.name}로 계속하기</button>
+          ))}
+          <p className="hint">
+            계속하면 만 14세 이상이며 <a href="/terms/" target="_blank" rel="noreferrer">이용약관</a>과{' '}
+            <a href="/privacy/" target="_blank" rel="noreferrer">개인정보처리방침</a>에 동의하는 것으로 봐요. 다음에도 같은
+            방법으로 로그인해 주세요.
+          </p>
+        </section>
       )}
       {mode !== 'newPassword' && (
         <p className="auth-links">

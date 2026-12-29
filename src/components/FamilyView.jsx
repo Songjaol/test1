@@ -76,11 +76,11 @@ function FamilyView({ entries, members, meId, account, onAdd, onRemove, onInvite
       {account && (
         <section className="account">
           <h2>내 계정</h2>
-          <p>{account.email}</p>
+          <p>{account.label}</p>
           <div className="actions">
             <button onClick={account.onLogout}>로그아웃</button>
             <button onClick={account.onLeave}>가족에서 나가기</button>
-            <button className="danger" onClick={account.onDelete}>계정 삭제</button>
+            <button className="danger" onClick={account.onWithdraw}>회원 탈퇴</button>
           </div>
         </section>
       )}
