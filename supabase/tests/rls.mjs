@@ -1,4 +1,4 @@
-// 로컬 Supabase에서 가족 사이의 접근 권한을 확인한다.
+// 로컬 Supabase에서 캘린더 사이의 접근 권한을 확인한다.
 // 실행: npx supabase start 후  SB_URL=... SB_KEY=... SB_SECRET=... node supabase/tests/rls.mjs
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -30,7 +30,6 @@ const entry = (household_id, owner, shared) => ({ id: randomUUID(), household_id
 const [mom, dad, stranger] = await Promise.all([person('mom'), person('dad'), person('stranger')]);
 const guest = createClient(SB_URL, SB_KEY, options);
 await Promise.all([ok(mom.rpc('create_household', { my_name: '엄마' })), ok(stranger.rpc('create_household', { my_name: '남' }))]);
-await denied(mom.rpc('create_household', { my_name: '또' }), '가족 두 개 만들기');
 const [me] = await ok(mom.from('members').select());
 const home = me.household_id;
 const seat = await ok(mom.from('members').insert({ household_id: home, name: '아빠', color: '#2f5bea' }).select().single());
@@ -57,8 +56,8 @@ await denied(mom.from('members').update({ household_id: randomUUID() }).eq('id',
 const old = await ok(mom.rpc('create_invite', { for_member: seat.id }));
 const code = await ok(mom.rpc('create_invite', { for_member: seat.id }));
 await denied(dad.rpc('accept_invite', { invite_code: old }), '이전 초대');
-await denied(stranger.rpc('accept_invite', { invite_code: code }), '이미 가족이 있는 사람');
-await ok(dad.rpc('accept_invite', { invite_code: code }));
+await denied(mom.rpc('accept_invite', { invite_code: code }), '이미 멤버인 사람'); // 초대는 그대로 남아야 한다
+assert.equal(await ok(dad.rpc('accept_invite', { invite_code: code })), home);
 const late = await person('late');
 await denied(late.rpc('accept_invite', { invite_code: code }), '쓴 초대');
 await denied(late.schema('private').from('invites').select(), '초대 목록 조회');
@@ -67,6 +66,40 @@ await denied(late.schema('private').from('invites').select(), '초대 목록 조
 assert.deepEqual((await ok(dad.from('entries').select())).map((e) => e.id), [together.id]);
 await ok(dad.from('entries').update({ done: true }).eq('id', together.id));
 assert.equal((await ok(mom.from('entries').select().eq('id', together.id).single())).done, true);
+
+// 캘린더를 여러 개 써도 서로 섞이지 않는다
+const make = (who, kind) => ok(who.rpc('create_household', { my_name: '나', calendar_name: `${kind} 캘린더`, calendar_kind: kind }));
+const seatIn = (who, house) => ok(who.from('members').insert({ household_id: house, name: '상대', color: '#2f5bea' }).select().single());
+const [solo, couple] = [await make(mom, 'me'), await make(mom, 'couple')];
+const meIn = async (house) => (await ok(mom.from('members').select().eq('household_id', house).eq('user_id', me.user_id).single())).id;
+const soloEntry = entry(solo, await meIn(solo), [await meIn(solo)]);
+await ok(mom.from('entries').insert(soloEntry));
+assert.equal((await ok(mom.from('households').select())).length, 3);
+assert.deepEqual((await ok(dad.from('households').select())).map((h) => h.id), [home]);
+assert.equal((await ok(dad.from('entries').select().eq('id', soloEntry.id))).length, 0);
+assert.equal((await ok(dad.from('members').select().eq('household_id', solo))).length, 0);
+await denied(dad.from('entries').insert(entry(solo, seat.id, [seat.id])), '다른 캘린더에 할 일 넣기');
+await denied(mom.from('entries').insert(entry(couple, me.id, [me.id, await meIn(couple)])), '다른 캘린더의 멤버를 담당으로 넣기');
+await denied(mom.from('entries').insert(entry(couple, await meIn(couple), [me.id])), '다른 캘린더의 내 자리로 공유하기');
+await denied(mom.from('entries').update({ household_id: couple }).eq('id', together.id), '할 일을 다른 캘린더로 옮기기');
+const soloSeat = await seatIn(mom, solo);
+await denied(mom.rpc('create_invite', { for_member: soloSeat.id }), '나만의 캘린더에 초대');
+await denied(make(mom, 'none').then((d) => ({ data: d }), (error) => ({ error })), '없는 종류');
+await ok(mom.from('households').update({ name: '우리 둘' }).eq('id', couple));
+assert.equal((await ok(stranger.from('households').update({ name: '침입' }).eq('id', couple).select())).length, 0);
+await denied(mom.from('households').update({ kind: 'me' }).eq('id', couple), '캘린더 종류 바꾸기');
+// 두 캘린더에 함께 있는 사람이 한쪽에서 나가도 다른 쪽은 남는다
+const coupleSeat = await seatIn(mom, couple);
+await ok(dad.rpc('accept_invite', { invite_code: await ok(mom.rpc('create_invite', { for_member: coupleSeat.id })) }));
+assert.equal((await ok(dad.from('households').select())).length, 2);
+await ok(stranger.rpc('leave_household', { house: couple }));
+await ok(dad.rpc('leave_household', { house: couple }));
+assert.deepEqual((await ok(dad.from('households').select())).map((h) => h.id), [home]);
+assert.equal((await ok(mom.from('households').select())).length, 3);
+// 한 사람이 만들 수 있는 수
+const many = await person('many');
+for (let i = 0; i < 20; i += 1) await make(many, 'group');
+await denied(make(many, 'group').then((d) => ({ data: d }), (error) => ({ error })), '21번째 캘린더');
 
 // 하루 한도: 동시에 불러도 20번을 넘지 않는다
 const left = await Promise.all(Array.from({ length: 25 }, () => ok(late.rpc('use_extraction'))));
@@ -80,12 +113,14 @@ const heir = await person('heir');
 
 // 탈퇴: 마지막 사람이 나가면 가족 데이터가 사라진다
 await ok(mom.rpc('delete_account'));
+const gone = await ok(admin.auth.admin.listUsers({ perPage: 1000 }));
+assert.equal(gone.users.some((u) => u.id === me.user_id), false);
 assert.equal((await ok(dad.from('members').select())).length, 3);
 await ok(heir.rpc('accept_invite', { invite_code: await ok(dad.rpc('create_invite', { for_member: me.id })) }));
 assert.deepEqual((await ok(heir.from('entries').select())).map((e) => e.id), [together.id]);
 await ok(heir.rpc('delete_account'));
-await ok(dad.rpc('leave_household'));
-assert.equal((await ok(admin.auth.admin.listUsers({ perPage: 1000 }))).users.some((u) => u.email?.startsWith('mom-') && u.id === me.user_id), false);
+await ok(dad.rpc('leave_household', { house: home }));
+assert.equal((await ok(dad.from('households').select())).length, 0);
 await ok(late.rpc('create_household', { my_name: '새' }));
 assert.equal((await ok(late.from('entries').select())).length, 0);
 console.log('권한 시험을 모두 통과했습니다.');

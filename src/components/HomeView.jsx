@@ -35,11 +35,11 @@ function HomeView({ entries, members, onChange, onEdit, onAdd }) {
         <button onClick={onAdd}>직접 추가</button>
       </div>
       <div className="home-head">
-        <div className="filters" role="group" aria-label="담당자로 보기">
+        {members.length > 1 && <div className="filters" role="group" aria-label="담당자로 보기">
           {[{ id: 'all', name: '모두' }, ...members].map((m) => (
             <button key={m.id} aria-pressed={person === m.id} onClick={() => setPerson(m.id)}>{m.name}</button>
           ))}
-        </div>
+        </div>}
         <p className="total">30일 안에 낼 돈 <strong>{total.toLocaleString('ko-KR')}원</strong></p>
       </div>
       {visible.length === 0 && (

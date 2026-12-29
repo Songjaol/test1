@@ -42,7 +42,7 @@ function heading(editing, status, source) {
   return '이렇게 정리했어요';
 }
 
-function ReviewScreen({ source, items, editing, status, error, members, meId, saving, onSave, onDelete, onCancel, onRetry }) {
+function ReviewScreen({ source, items, editing, status, error, calendarName, members, meId, saving, onSave, onDelete, onCancel, onRetry }) {
   const [drafts, setDrafts] = useState(() => items.map((item) => toDraft(item, members, meId)));
   const [active, setActive] = useState(null);
 
@@ -57,6 +57,7 @@ function ReviewScreen({ source, items, editing, status, error, members, meId, sa
     <main className="wrap review">
       <button className="text" onClick={onCancel}>← 돌아가기</button>
       <h1>{heading(editing, status, source)}</h1>
+      <p className="hint">{calendarName}</p>
       {status === 'done' && <p className="notice">자동으로 읽은 내용이라 틀릴 수 있어요. 날짜와 금액은 원본과 꼭 비교해 주세요.</p>}
       {status === 'empty' && <p className="notice">문서에서 할 일을 찾지 못했어요. 필요하면 직접 적어 주세요.</p>}
       {status === 'error' && (
@@ -143,8 +144,8 @@ function ReviewScreen({ source, items, editing, status, error, members, meId, sa
                     </select>
                   </label>
                 </div>
-                <div className="share" role="group" aria-label="함께 볼 가족">
-                  <span>함께 볼 가족</span>
+                {members.length > 1 && <div className="share" role="group" aria-label="함께 볼 사람">
+                  <span>함께 볼 사람</span>
                   {members.map((m) => (
                     <label key={m.id} className="pick">
                       <input
@@ -160,7 +161,7 @@ function ReviewScreen({ source, items, editing, status, error, members, meId, sa
                       {m.name}
                     </label>
                   ))}
-                </div>
+                </div>}
                 {!editing && drafts.length > 1 && (
                   <button type="button" className="text" onClick={() => setDrafts((ds) => ds.filter((x) => x.id !== d.id))}>
                     이 할 일 빼기

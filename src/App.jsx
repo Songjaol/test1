@@ -1,66 +1,78 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import './App.css';
+import { rememberCalendar } from './calendars';
 import AuthScreen from './components/AuthScreen';
 import Onboarding from './components/Onboarding';
 import WithdrawScreen from './components/WithdrawScreen';
 import Workspace from './components/Workspace';
 import * as db from './db';
 import { clearInvite, inviteLink, readInvite } from './invite';
-import { initialMembers, makeInitialEntries } from './sampleData';
+import { makeDemoCalendars } from './sampleData';
 import { readLoginError } from './social';
 import { supabase } from './supabase';
 
 const loginError = readLoginError(); // Supabase가 주소를 정리하기 전에 읽는다.
 
 function Demo({ onLogin, message }) {
-  const [family] = useState(() => ({ meId: 'me', members: initialMembers, entries: makeInitialEntries() }));
-  return <Workspace family={family} onLogin={onLogin} message={message} />;
+  const [calendars] = useState(makeDemoCalendars);
+  return <Workspace calendars={calendars} onLogin={onLogin} message={message} />;
 }
 
-function Home({ user, invite, onInviteDone, onWithdrawn }) {
-  const [family, setFamily] = useState(undefined); // undefined: 불러오는 중, null: 아직 가족 없음
-  const [error, setError] = useState('');
-  const [withdrawing, setWithdrawing] = useState(false);
+const store = {
+  insert: db.insertEntries,
+  update: db.updateEntry,
+  remove: db.removeEntry,
+  addMember: db.insertMember,
+  removeMember: db.removeMember,
+  rename: db.renameHousehold,
+  invite: async (id) => inviteLink(await db.createInvite(id)),
+};
 
+const logout = () => supabase.auth.signOut({ scope: 'local' });
+
+function Home({ user, invite, onInviteDone, onWithdrawn }) {
+  const [calendars, setCalendars] = useState(undefined); // undefined: 불러오는 중
+  const [error, setError] = useState('');
+  const [screen, setScreen] = useState(null); // 'create' | 'withdraw'
+
+  const fetchAll = useCallback(() => db.loadCalendars(user.id), [user.id]);
   const load = useCallback(async () => {
     setError('');
+    setCalendars(undefined); // 작업 화면은 처음 받은 내용으로 시작하므로 새로 받은 뒤에 다시 그린다.
     try {
-      setFamily(await db.loadFamily(user.id));
+      setCalendars(await fetchAll());
     } catch (e) {
       setError(e.message);
     }
-  }, [user.id]);
+  }, [fetchAll]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const householdId = family?.householdId;
-  const store = useMemo(
-    () => ({
-      load: () => db.loadFamily(user.id),
-      insert: (entries) => db.insertEntries(householdId, entries),
-      update: db.updateEntry,
-      remove: db.removeEntry,
-      addMember: (name, color) => db.insertMember(householdId, name, color),
-      removeMember: db.removeMember,
-      invite: async (id) => inviteLink(await db.createInvite(id)),
-    }),
-    [user.id, householdId]
-  );
+  const social = user.user_metadata?.name;
+  const label = user.email || `${social ?? '소셜'} 계정`;
 
-  const logout = () => supabase.auth.signOut({ scope: 'local' });
+  async function open(id) {
+    rememberCalendar(id);
+    onInviteDone();
+    setScreen(null);
+    await load();
+  }
 
-  const alone = family?.members.filter((m) => m.linked).length === 1;
-  const label = user.email || `${user.user_metadata?.name ?? '소셜'} 계정`;
+  function close() {
+    setScreen(null);
+    load();
+  }
 
-  async function leave() {
+  async function leave(calendar) {
+    const alone = calendar.members.filter((m) => m.linked).length === 1;
     const warning = alone
-      ? '계정이 연결된 사람이 나뿐이라 가족의 모든 할 일이 지워져요. 되돌릴 수 없어요. 나갈까요?'
-      : '가족의 할 일을 더 볼 수 없고, 남은 가족이 볼 수 없는 할 일은 지워져요. 나갈까요?';
+      ? `‘${calendar.name}’에 계정이 있는 사람이 나뿐이라 모든 할 일이 지워져요. 되돌릴 수 없어요. 삭제할까요?`
+      : `‘${calendar.name}’의 할 일을 더 볼 수 없고, 남은 사람이 볼 수 없는 할 일은 지워져요. 나갈까요?`;
     if (!window.confirm(warning)) return;
     try {
-      await db.leaveHousehold();
+      await db.leaveHousehold(calendar.id);
       await load();
     } catch (e) {
       setError(e.message);
@@ -81,27 +93,38 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
       </main>
     );
   }
-  if (withdrawing) {
+  if (calendars === undefined) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
+  if (screen === 'withdraw') return <WithdrawScreen label={label} calendars={calendars} onConfirm={withdraw} onCancel={close} />;
+
+  const shared = calendars.find((c) => c.kind !== 'me');
+  const myName = social || shared?.members.find((m) => m.id === shared.meId).name;
+  if (invite || screen === 'create' || !calendars.length) {
     return (
-      <WithdrawScreen
-        label={label}
-        alone={family === null || alone}
-        onConfirm={withdraw}
-        onCancel={() => {
-          setWithdrawing(false);
-          load(); // 그사이 바뀐 내용을 다시 가져온다.
-        }}
+      <Onboarding
+        invite={invite}
+        first={!calendars.length}
+        myName={myName}
+        onInviteDone={onInviteDone}
+        onReady={open}
+        onCancel={close}
+        onLogout={logout}
+        onWithdraw={() => setScreen('withdraw')}
       />
     );
   }
-  if (family === undefined) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
-  if (family === null) return <Onboarding invite={invite} onInviteDone={onInviteDone} onReady={load} suggestedName={user.user_metadata?.name} onLogout={logout} onWithdraw={() => setWithdrawing(true)} />;
   return (
     <Workspace
-      key={householdId}
-      family={family}
-      store={store}
-      account={{ label, onLogout: logout, onLeave: leave, onWithdraw: () => setWithdrawing(true) }}
+      calendars={calendars}
+      store={{ ...store, load: fetchAll }}
+      account={{
+        name: myName || label.split('@')[0],
+        label,
+        onCreate: () => setScreen('create'),
+        onEmpty: load,
+        onLogout: logout,
+        onLeave: leave,
+        onWithdraw: () => setScreen('withdraw'),
+      }}
     />
   );
 }
@@ -142,7 +165,7 @@ function App() {
     return (
       <AuthScreen
         start="signup"
-        notice="가족 초대를 받았어요. 가입하거나 로그인하면 참여할 수 있어요."
+        notice="캘린더 초대를 받았어요. 가입하거나 로그인하면 참여할 수 있어요."
         onDone={() => {}}
         onCancel={dropInvite}
       />

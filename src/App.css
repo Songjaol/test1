@@ -24,6 +24,29 @@ button.danger { color: #b3123f; }
 .top nav button { min-height: 56px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--soft); }
 .top nav button[aria-current] { border-color: var(--ink); color: var(--ink); font-weight: 600; }
 
+.top nav { flex: 1; }
+.who { display: flex; align-items: center; gap: 14px; }
+.who .text { font-size: 15px; }
+.me { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; background: none; }
+.me .avatar { width: 32px; height: 32px; background: var(--ink); font-size: 15px; }
+.me b { overflow: hidden; max-width: 140px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 캘린더 고르기 */
+.calendars { display: flex; gap: 8px; padding-block: 12px; overflow-x: auto; }
+.calendars button { flex: none; border-radius: 22px; }
+.calendars button.text { border-radius: 8px; padding-inline: 8px; }
+.calendars button:not(.text)::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--dot); }
+.kind-me { --dot: #2f5bea; }
+.kind-family { --dot: #e0b400; }
+.kind-couple { --dot: #d6336c; }
+.kind-group { --dot: #0b7a5b; }
+.calendars button[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; font-weight: 600; }
+.kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; }
+.kinds legend { padding: 0 4px 8px; font-size: 14px; font-weight: 600; }
+.kinds label { display: flex; align-items: center; gap: 8px; min-height: 48px; padding-inline: 16px; border: 1px solid #a5a5ae; border-radius: 8px; cursor: pointer; }
+.kinds label:has(:checked) { border-color: var(--ink); background: var(--yellow); font-weight: 600; }
+.kinds .hint { flex-basis: 100%; }
+
 /* 올리기 */
 .upload { background: var(--yellow); }
 .upload.dragging { box-shadow: inset 0 0 0 6px var(--ink); }
@@ -140,7 +163,11 @@ button.danger.big { font-weight: 600; border-color: #b3123f; }
 .auth-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 20px; }
 .auth-links .text { text-decoration: underline; }
 .social { display: grid; gap: 10px; margin-top: 24px; }
-.social > button { min-height: 52px; font-weight: 600; }
+.or { display: flex; align-items: center; gap: 14px; margin-block: 4px; color: var(--soft); font-size: 14px; }
+.or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+.social > button { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 12px; font-weight: 600; }
+.social > button:hover:enabled { filter: brightness(0.96); }
+.social .google { border-color: #747775; background: #fff; color: #1f1f1f; }
 .social .kakao { border-color: #fee500; background: #fee500; color: #191919; }
 .social .naver { border-color: #03a94d; background: #03a94d; color: #fff; font-size: 19px; }
 .consent { display: flex; align-items: flex-start; gap: 10px; }
@@ -202,7 +229,12 @@ button:disabled { opacity: 0.5; cursor: default; }
   .lightbox-bar button { padding-inline: 9px; }
   .lightbox-bar span { min-width: 42px; font-size: 14px; }
   .top nav button { padding-inline: 8px; }
-  .top .wrap { gap: 8px; }
+  .top .wrap { flex-wrap: wrap; gap: 0 12px; }
+  .top nav { order: 1; flex-basis: 100%; }
+  .top nav button { flex: 1; min-height: 44px; }
+  button.brand { min-height: 48px; }
+  .who { margin-left: auto; }
+  .me b { max-width: 90px; }
   .brand { font-size: 16px; white-space: nowrap; }
   .cell { min-height: 60px; padding: 4px; }
   .event em { display: none; }
@@ -216,3 +248,4 @@ button:disabled { opacity: 0.5; cursor: default; }
   * { transition: none !important; animation: none !important; }
 }
 .toast button { min-height: 32px; margin-left: 12px; padding: 0 4px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; pointer-events: auto; }
+.text.share-all { text-decoration: underline; }

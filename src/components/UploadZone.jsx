@@ -45,7 +45,7 @@ function UploadZone({ samples, onFile, onSample }) {
       <div className="wrap upload-grid">
         <div>
           <h1>안내문, 고지서, 문자 캡처를 올려 주세요</h1>
-          <p>할 일, 마감일, 준비물, 금액을 정리해 가족 캘린더에 넣어요.</p>
+          <p>할 일, 마감일, 준비물, 금액을 정리해 캘린더에 넣어요.</p>
           <button className="primary big" onClick={() => input.current.click()}>
             사진 또는 PDF 고르기
           </button>

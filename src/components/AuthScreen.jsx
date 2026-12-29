@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadProviders, signInWith } from '../social';
 import { supabase } from '../supabase';
+import SocialLogo from './SocialLogo';
 
 const ERRORS = {
   invalid_credentials: '이메일이나 비밀번호가 맞지 않아요.',
@@ -121,9 +122,11 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
       )}
       {!sent && providers.length > 0 && (mode === 'login' || mode === 'signup') && (
         <section className="social" aria-label="다른 계정으로 로그인">
-          <p>또는</p>
+          <p className="or">또는</p>
           {providers.map((p) => (
-            <button key={p.id} className={p.id} disabled={busy} onClick={() => social(p)}>{p.name}로 계속하기</button>
+            <button key={p.id} className={p.id} disabled={busy} onClick={() => social(p)}>
+              <SocialLogo id={p.id} />{p.label}
+            </button>
           ))}
           <p className="hint">
             계속하면 만 14세 이상이며 <a href="/terms/" target="_blank" rel="noreferrer">이용약관</a>과{' '}

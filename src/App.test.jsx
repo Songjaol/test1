@@ -119,3 +119,27 @@ test('끝낸 일은 접혀 있다가 누르면 보인다', async () => {
   await user.click(screen.getByRole('button', { name: '되돌리기' }));
   expect(screen.getByLabelText('전기요금 납부 완료')).not.toBeChecked();
 });
+
+test('캘린더마다 할 일과 멤버가 따로 있다', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByRole('button', { name: '커플 캘린더' }));
+  expect(screen.getByRole('button', { name: '기념일 저녁 예약' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '전기요금 납부' })).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '멤버' }));
+  expect(screen.getByRole('heading', { name: '민준' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: '지훈' })).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole('button', { name: '나만의 캘린더' }));
+  expect(screen.queryByLabelText('멤버 추가')).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '할 일' }));
+  await user.click(screen.getByRole('button', { name: '직접 추가' }));
+  await user.type(screen.getByLabelText('할 일'), '비밀 선물 사기');
+  await user.type(screen.getByLabelText('마감일'), '2027-03-02');
+  await user.click(screen.getByRole('button', { name: '1건 캘린더에 넣기' }));
+  expect(screen.getByRole('button', { name: '비밀 선물 사기' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: '가족 캘린더' }));
+  await user.click(screen.getByRole('button', { name: '할 일' }));
+  expect(screen.queryByRole('button', { name: '비밀 선물 사기' })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '전기요금 납부' })).toBeInTheDocument();
+});

@@ -3,9 +3,9 @@ import { NAVER_LOGIN } from '../shared/supabase';
 
 const PROVIDERS = [
   // 이메일 권한은 카카오 비즈 앱만 쓸 수 있고 필요하지도 않아서 닉네임만 요청한다.
-  { id: 'kakao', name: '카카오', provider: 'kakao', options: { queryParams: { scope: 'profile_nickname' } } },
-  { id: 'naver', name: '네이버', provider: 'custom:naver' },
-  { id: 'google', name: 'Google', provider: 'google', options: { queryParams: { prompt: 'select_account' } } },
+  { id: 'kakao', label: '카카오로 계속하기', provider: 'kakao', options: { queryParams: { scope: 'profile_nickname' } } },
+  { id: 'naver', label: '네이버로 계속하기', provider: 'custom:naver' },
+  { id: 'google', label: 'Google 계정으로 계속하기', provider: 'google', options: { queryParams: { prompt: 'select_account' } } },
 ];
 
 // Supabase에서 켜 둔 로그인만 돌려준다. 네이버는 사용자 지정 로그인이라 목록에 나오지 않아 따로 표시한다.

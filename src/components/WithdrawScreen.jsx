@@ -1,6 +1,10 @@
 import { useState } from 'react';
 
-function WithdrawScreen({ label, alone, onConfirm, onCancel }) {
+function WithdrawScreen({ label, calendars, onConfirm, onCancel }) {
+  const isMine = (c) => c.members.filter((m) => m.linked).length === 1;
+  const names = (list) => list.map((c) => `‘${c.name}’`).join(', ');
+  const mine = calendars.filter(isMine);
+  const shared = calendars.filter((c) => !isMine(c));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,14 +29,15 @@ function WithdrawScreen({ label, alone, onConfirm, onCancel }) {
       <ul className="bullets">
         <li>이메일, 비밀번호, 소셜 로그인 연결 정보</li>
         <li>자동 추출 사용 기록</li>
-        {alone ? <li>우리 가족의 모든 할 일과 가족 이름</li> : <li>남은 가족의 계정에서 볼 수 없는 할 일</li>}
+        {mine.length > 0 && <li>계정이 있는 사람이 나뿐인 {names(mine)}의 모든 할 일과 멤버 이름</li>}
+        {shared.length > 0 && <li>{names(shared)}에서 남은 사람이 볼 수 없는 할 일</li>}
       </ul>
-      {!alone && (
+      {shared.length > 0 && (
         <>
-          <h2>가족에게 남아요</h2>
+          <h2>함께 쓰던 캘린더에 남아요</h2>
           <ul className="bullets">
-            <li>계정이 있는 다른 가족과 함께 보던 할 일</li>
-            <li>가족 목록에 있는 내 이름(호칭). 남기고 싶지 않으면 가족에게 지워 달라고 하세요.</li>
+            <li>{names(shared)}에서 다른 사람과 함께 보던 할 일</li>
+            <li>멤버 목록에 있는 내 이름(호칭). 남기고 싶지 않으면 남은 사람에게 지워 달라고 하세요.</li>
           </ul>
         </>
       )}

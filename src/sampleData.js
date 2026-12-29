@@ -3,7 +3,7 @@ import { addDays, formatDate, parseYmd, today } from './dates';
 
 export const COLORS = ['#16161a', '#2f5bea', '#d6336c', '#0b7a5b', '#8a4fd3', '#b45309'];
 
-export const initialMembers = [
+const initialMembers = [
   { id: 'me', name: '나', color: COLORS[0] },
   { id: 'jihun', name: '지훈', color: COLORS[1] },
   { id: 'seoyeon', name: '서연', color: COLORS[2] },
@@ -75,7 +75,7 @@ export function makeSamples() {
   ];
 }
 
-export function makeInitialEntries() {
+function makeInitialEntries() {
   const base = { time: '', amount: null, done: false, shared: everyone, source: null };
   const supplies = (...names) => names.map((name) => ({ name, done: false }));
   return [
@@ -83,5 +83,21 @@ export function makeInitialEntries() {
     { ...base, id: 'e2', todo: '전기요금 납부', due: workday(2), supplies: [], amount: 48720, owner: 'jihun' },
     { ...base, id: 'e3', todo: '독감 예방접종', due: workday(4), time: '16:00', supplies: supplies('아기수첩', '건강보험증'), owner: 'seoyeon' },
     { ...base, id: 'e4', todo: '자동차 검사 받기', due: workday(20), supplies: supplies('자동차등록증'), amount: 54000, owner: 'jihun', shared: ['me', 'jihun'] },
+  ];
+}
+
+export function makeDemoCalendars() {
+  const me = initialMembers[0];
+  const base = { time: '', amount: null, done: false, supplies: [], owner: 'me', source: null };
+  return [
+    { id: 'family', name: '가족 캘린더', kind: 'family', meId: 'me', members: initialMembers, entries: makeInitialEntries() },
+    {
+      id: 'mine', name: '나만의 캘린더', kind: 'me', meId: 'me', members: [me],
+      entries: [{ ...base, id: 'p1', todo: '도서관 책 반납', due: workday(3), shared: ['me'] }],
+    },
+    {
+      id: 'couple', name: '커플 캘린더', kind: 'couple', meId: 'me', members: [me, { id: 'minjun', name: '민준', color: COLORS[4] }],
+      entries: [{ ...base, id: 'c1', todo: '기념일 저녁 예약', due: workday(9), time: '19:00', shared: ['me', 'minjun'] }],
+    },
   ];
 }

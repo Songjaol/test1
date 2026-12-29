@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import CalendarView from './CalendarView';
-import FamilyView from './FamilyView';
 import HomeView from './HomeView';
+import MembersView from './MembersView';
 import ReviewScreen from './ReviewScreen';
 import UploadZone from './UploadZone';
+import { lastCalendar, rememberCalendar } from '../calendars';
 import { today } from '../dates';
 import { extractItems } from '../extract';
 import { downloadIcs } from '../ics';
@@ -12,16 +13,23 @@ import { COLORS, makeSamples } from '../sampleData';
 const TABS = [
   ['home', '할 일'],
   ['calendar', '캘린더'],
-  ['family', '가족'],
+  ['members', '멤버'],
 ];
 
 const byDue = (a, b) => `${a.due} ${a.time}`.localeCompare(`${b.due} ${b.time}`);
 
 // store가 없으면 체험 화면이고, 있으면 바꾼 내용을 데이터베이스에 저장한다.
-function Workspace({ family, store, account, onLogin, message = '' }) {
+function Workspace({ calendars, store, account, onLogin, message = '' }) {
   const [tab, setTab] = useState('home');
-  const [entries, setEntries] = useState(() => [...family.entries].sort(byDue));
-  const [members, setMembers] = useState(family.members);
+  const [groups, setGroups] = useState(() => calendars.map((c) => ({ ...c, entries: [...c.entries].sort(byDue) })));
+  const [groupId, setGroupId] = useState(() => (store && lastCalendar()) || calendars[0].id);
+  // 보던 캘린더에서 나갔거나 없어졌으면 첫 캘린더를 보여 준다.
+  const group = groups.find((g) => g.id === groupId) ?? groups[0];
+  const { entries, members, meId } = group;
+  // 저장을 기다리는 동안 다른 캘린더로 옮겨도 원래 캘린더를 고친다.
+  const patch = (change) => setGroups((gs) => gs.map((g) => (g.id === group.id ? { ...g, ...change(g) } : g)));
+  const setEntries = (change) => patch((g) => ({ entries: change(g.entries) }));
+  const setMembers = (change) => patch((g) => ({ members: change(g.members) }));
   const [saving, setSaving] = useState(false);
   const pending = useRef(0);
   const [samples] = useState(makeSamples);
@@ -38,7 +46,7 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [review, tab]);
+  }, [review, tab, group.id]);
 
   const runExtract = useCallback(async (file, source) => {
     request.current?.abort();
@@ -57,20 +65,31 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
     if (!controller.signal.aborted) setReview({ ...base, ...next });
   }, []);
 
+  const load = store?.load;
+  const onEmpty = account?.onEmpty;
   const refresh = useCallback(async () => {
-    if (!store || pending.current) return;
+    if (!load || pending.current) return;
     try {
-      const next = await store.load();
+      const next = await load();
       // 불러오는 사이에 내가 바꾼 것이 있으면 다음 기회에 맞춘다.
-      if (!next || pending.current) return;
-      setMembers(next.members);
-      setEntries((es) => next.entries.map((e) => ({ ...e, source: es.find((x) => x.id === e.id)?.source ?? null })).sort(byDue));
+      if (pending.current) return;
+      if (!next.length) {
+        onEmpty();
+        return;
+      }
+      setGroups((gs) => {
+        const sources = new Map(gs.flatMap((g) => g.entries.map((e) => [e.id, e.source])));
+        return next.map((g) => ({
+          ...g,
+          entries: g.entries.map((e) => ({ ...e, source: sources.get(e.id) ?? null })).sort(byDue),
+        }));
+      });
     } catch {
       // 다시 화면을 볼 때 또 시도한다.
     }
-  }, [store]);
+  }, [load, onEmpty]);
 
-  // 다른 가족이 바꾼 내용은 화면으로 돌아올 때 가져온다.
+  // 다른 멤버가 바꾼 내용은 화면으로 돌아올 때 가져온다.
   useEffect(() => {
     const onVisible = () => document.visibilityState === 'visible' && refresh();
     document.addEventListener('visibilitychange', onVisible);
@@ -124,7 +143,7 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
 
   async function saveReview(saved) {
     setSaving(true);
-    const ok = await persist(() => (review.editing ? store.update(review.items[0], saved[0]) : store.insert(saved)));
+    const ok = await persist(() => (review.editing ? store.update(review.items[0], saved[0]) : store.insert(group.id, saved)));
     setSaving(false);
     if (!ok) return; // 입력한 내용을 잃지 않도록 화면을 그대로 둔다.
     const ids = saved.map((e) => e.id);
@@ -147,7 +166,15 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
   async function addMember(name) {
     const color = COLORS[members.length % COLORS.length];
     let member = { id: `m${members.length}-${Date.now()}`, name, color };
-    if (await persist(async () => { member = await store.addMember(name, color); })) setMembers((ms) => [...ms, member]);
+    if (await persist(async () => { member = await store.addMember(group.id, name, color); })) setMembers((ms) => [...ms, member]);
+  }
+
+  // 나중에 추가한 멤버에게는 이전 할 일이 보이지 않으므로, 고르면 한꺼번에 보여 준다.
+  async function shareWith(member, hidden) {
+    const next = hidden.map((e) => ({ ...e, shared: [...e.shared, member.id] }));
+    if (!(await persist(() => Promise.all(next.map((e, i) => store.update(hidden[i], e)))))) return;
+    setEntries((es) => es.map((e) => next.find((n) => n.id === e.id) ?? e));
+    setToast(`${member.name}에게 ${next.length}건을 보여 줬어요.`);
   }
 
   async function removeMember({ id }) {
@@ -158,6 +185,19 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
     let url = null;
     await persist(async () => { url = await store.invite(id); });
     return url;
+  }
+
+  async function rename(name) {
+    if (await persist(() => store.rename(group.id, name))) {
+      patch(() => ({ name }));
+      setToast('캘린더 이름을 바꿨어요.');
+    }
+  }
+
+  function openGroup(id) {
+    setGroupId(id);
+    setToast(''); // 다른 캘린더의 할 일을 되돌리지 않게 한다.
+    if (store) rememberCalendar(id);
   }
 
   function goHome() {
@@ -183,9 +223,19 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
               {TABS.map(([id, label]) => (
                 <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
               ))}
-              {onLogin && <button onClick={() => onLogin()}>로그인</button>}
-              {account && <button onClick={account.onLogout}>로그아웃</button>}
             </nav>
+            <div className="who">
+              {onLogin && <button className="text" onClick={() => onLogin()}>로그인</button>}
+              {account && (
+                <>
+                  <button className="me" aria-label={`내 계정: ${account.name}`} title={account.label} onClick={() => setTab('members')}>
+                    <span className="avatar" aria-hidden="true">{[...account.name][0]}</span>
+                    <b>{account.name}</b>
+                  </button>
+                  <button className="text" onClick={account.onLogout}>로그아웃</button>
+                </>
+              )}
+            </div>
           </div>
         </header>
       )}
@@ -194,8 +244,9 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
           key={review.status}
           {...review}
           onRetry={() => runExtract(review.file, review.source)}
+          calendarName={group.name}
           members={members}
-          meId={family.meId}
+          meId={meId}
           saving={saving}
           onSave={saveReview}
           onDelete={deleteEntry}
@@ -203,27 +254,36 @@ function Workspace({ family, store, account, onLogin, message = '' }) {
         />
       ) : (
         <>
+          <div className="wrap calendars" role="group" aria-label="캘린더 고르기">
+            {groups.map((g) => (
+              <button key={g.id} className={`kind-${g.kind}`} aria-pressed={g.id === group.id} onClick={() => openGroup(g.id)}>{g.name}</button>
+            ))}
+            {(account || onLogin) && (
+              <button className="text" onClick={account ? account.onCreate : () => onLogin('내 캘린더를 만들려면 로그인해 주세요.')}>+ 캘린더 만들기</button>
+            )}
+          </div>
           {tab === 'home' && (
             <>
               <UploadZone samples={samples} onFile={openFile} onSample={(s) => setReview({ source: s, items: s.items, editing: false })} />
-              <HomeView {...shared} onAdd={() => addEntry()} />
+              <HomeView key={group.id} {...shared} onAdd={() => addEntry()} />
             </>
           )}
           {tab === 'calendar' && <CalendarView {...shared} selected={selected} onSelect={setSelected} onAdd={addEntry} onExport={exportCalendar} />}
-          {tab === 'family' && (
-            <FamilyView
-              entries={entries}
-              members={members}
-              meId={family.meId}
+          {tab === 'members' && (
+            <MembersView
+              key={group.id}
+              calendar={group}
               account={account}
               onAdd={addMember}
               onRemove={removeMember}
               onInvite={inviteMember}
+              onRename={rename}
+              onShare={shareWith}
             />
           )}
           {!store && (
             <p className="wrap sample-note">
-              지금 보이는 일정과 가족은 예시이고, 새로고침하면 처음 상태로 돌아가요.
+              지금 보이는 캘린더는 예시이고, 새로고침하면 처음 상태로 돌아가요.
               {onLogin && ' 로그인하면 내 일정이 저장돼요.'}
             </p>
           )}
