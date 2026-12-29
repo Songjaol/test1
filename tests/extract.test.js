@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { onRequest } from '../functions/api/extract';
+
+const env = { OPENAI_API_KEY: 'test-key' };
+const image = { name: 'a.jpg', dataUrl: 'data:image/jpeg;base64,AAAA' };
+const item = { todo: '납부', due: '2027-01-08', time: '09:00', supplies: ['신분증'], amount: 1000, evidence: {} };
+
+const call = (body, { headers = {}, method = 'POST', env: e = env } = {}) =>
+  onRequest({
+    env: e,
+    request: { method, headers: new Headers(headers), text: async () => (typeof body === 'string' ? body : JSON.stringify(body)) },
+  });
+const reply = (content, extra = {}) =>
+  Response.json({ status: 'completed', output: [{ type: 'reasoning' }, { type: 'message', content: [content] }], ...extra });
+const answer = (items) => reply({ type: 'output_text', text: JSON.stringify({ items }) });
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn());
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+test('이미지를 보내고 추출 결과를 돌려준다', async () => {
+  fetch.mockResolvedValue(answer([item]));
+  const response = await call(image, { headers: { 'sec-fetch-site': 'same-origin' } });
+  expect(await response.json()).toEqual({ items: [item] });
+  const sent = JSON.parse(fetch.mock.calls[0][1].body);
+  expect(sent.input[1].content[1]).toMatchObject({ type: 'input_image', image_url: image.dataUrl });
+  expect(sent.store).toBe(false);
+});
+
+test('PDF는 input_file로 보낸다', async () => {
+  fetch.mockResolvedValue(answer([]));
+  const dataUrl = 'data:application/pdf;base64,AAAA';
+  await call({ name: 'a.pdf', dataUrl });
+  expect(JSON.parse(fetch.mock.calls[0][1].body).input[1].content[1]).toEqual({ type: 'input_file', filename: 'a.pdf', file_data: dataUrl });
+});
+
+test('잘못된 날짜, 시간, 금액은 비운다', async () => {
+  fetch.mockResolvedValue(answer([{ ...item, due: '2027-02-30', time: '25:00', amount: -5 }, { ...item, todo: ' ' }]));
+  const { items } = await (await call(image)).json();
+  expect(items).toHaveLength(1);
+  expect(items[0]).toMatchObject({ due: '', time: '', amount: null });
+});
+
+test.each([
+  ['GET 요청', image, { method: 'GET' }, 405],
+  ['다른 사이트의 요청', image, { headers: { 'sec-fetch-site': 'cross-site' } }, 403],
+  ['키가 없음', image, { env: {} }, 503],
+  ['깨진 JSON', '{', {}, 400],
+  ['외부 이미지 주소', { dataUrl: 'https://example.com/a.jpg' }, {}, 400],
+  ['너무 큰 파일', image, { headers: { 'content-length': '9000000' } }, 413],
+])('%s은 OpenAI를 부르지 않고 거절한다', async (_, body, options, status) => {
+  expect((await call(body, options)).status).toBe(status);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each([
+  ['한도 초과', () => Response.json({ error: { code: 'rate_limit' } }, { status: 429 }), 503],
+  ['인증 실패', () => Response.json({ error: { message: 'bad test-key' } }, { status: 401 }), 502],
+  ['거부', () => reply({ type: 'refusal', refusal: 'no' }), 422],
+  ['잘린 응답', () => reply({ type: 'output_text', text: '{' }, { status: 'incomplete' }), 422],
+])('OpenAI %s 응답을 처리한다', async (_, make, status) => {
+  fetch.mockResolvedValue(make());
+  const response = await call(image);
+  expect(response.status).toBe(status);
+  expect(await response.text()).not.toContain('test-key');
+});

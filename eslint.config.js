@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default [
-  { ignores: ['dist', 'build', 'coverage'] },
+  { ignores: ['dist', 'build', 'coverage', '.wrangler'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,jsx}'],
@@ -21,6 +21,7 @@ export default [
       'react-refresh': reactRefresh,
     },
     rules: {
+      'no-unused-vars': ['error', { varsIgnorePattern: '^_$', argsIgnorePattern: '^_$' }],
       'react/jsx-uses-vars': 'error',
       'react/jsx-uses-react': 'error',
       'react-hooks/rules-of-hooks': 'error',
