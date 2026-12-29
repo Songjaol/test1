@@ -68,9 +68,9 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
         newPassword: () => auth.updateUser({ password }),
       }[mode]();
       if (failure) setError(ERRORS[failure.code] ?? '처리하지 못했어요. 잠시 후 다시 시도해 주세요.');
-      else if (mode === 'reset') setSent('가입된 이메일이라면 비밀번호를 바꾸는 링크를 보냈어요.');
+      else if (mode === 'reset') setSent('가입된 이메일이라면 비밀번호를 바꾸는 링크를 보냈어요. 안 보이면 스팸함도 확인해 주세요.');
       else if (mode === 'signup' && !data.session) {
-        setSent('확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요. 이미 가입했다면 로그인해 주세요.');
+        setSent('확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요. 안 보이면 스팸함도 확인해 주세요. 이미 가입했다면 로그인해 주세요.');
       } else onDone();
     } finally {
       setBusy(false);
