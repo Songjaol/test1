@@ -1,11 +1,13 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { sitePages } from "./site/plugin.js";
 import { viteStaticCopy } from "vite-plugin-static-copy";
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    sitePages(),
     // PDF 미리보기(src/pdf.js)가 실행 중에 불러오는 pdf.js 본체, 글꼴, 디코더
     viteStaticCopy({
       targets: [

@@ -124,6 +124,12 @@ function App() {
           {tab === 'calendar' && <CalendarView {...shared} selected={selected} onSelect={setSelected} />}
           {tab === 'family' && <FamilyView entries={entries} members={members} onAdd={addMember} />}
           <p className="wrap sample-note">처음 보이는 일정과 가족은 예시이고, 새로고침하면 처음 상태로 돌아가요.</p>
+          {/* 이 화면의 일정이 사라지지 않도록 새 창에서 연다. */}
+          <footer className="wrap app-links">
+            {[['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']].map(
+              ([href, text]) => <a key={href} href={href} target="_blank" rel="noreferrer">{text}</a>
+            )}
+          </footer>
         </>
       )}
       <div className="toast" role="status">{toast && <span>{toast}</span>}</div>

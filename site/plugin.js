@@ -1,0 +1,78 @@
+import { site } from './config.js';
+import { notFound, pages } from './pages.js';
+
+const NAV = [['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/about/', '소개']];
+const FOOT = [['/about/', '소개'], ['/contact/', '문의하기'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']];
+const attr = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+
+export function renderPage(page) {
+  const title = page.title.includes(site.name) ? page.title : `${page.title} | ${site.name}`;
+  const url = site.url + page.path;
+  const links = (list) =>
+    list.map(([href, text]) => `<a href="${href}"${page.path.startsWith(href) ? ' aria-current="page"' : ''}>${text}</a>`).join('');
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<meta name="description" content="${attr(page.description)}">
+${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">
+<meta property="og:title" content="${attr(page.title)}">
+<meta property="og:description" content="${attr(page.description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:locale" content="ko_KR">`}
+<meta name="google-adsense-account" content="${site.adsense}">
+${page.ads ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsense}" crossorigin="anonymous"></script>` : ''}
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<a class="skip" href="#content">본문으로 건너뛰기</a>
+<header><div class="wrap"><a class="brand" href="/">${site.name}</a><nav aria-label="주 메뉴">${links(NAV)}<a class="go" href="/app">도구 열기</a></nav></div></header>
+<div id="content">${page.body.replaceAll('<table>', '<div class="scroll"><table>').replaceAll('</table>', '</table></div>')}</div>
+<footer><div class="wrap"><nav aria-label="사이트 정보">${links(FOOT)}</nav><p>© ${site.updated.slice(0, 4)} ${site.operator || site.name}</p></div></footer>
+</body>
+</html>`;
+}
+
+function files() {
+  const urls = [...pages.map((p) => p.path), '/app'];
+  return {
+    ...Object.fromEntries(pages.map((p) => [`${p.path.slice(1)}index.html`, renderPage(p)])),
+    '404.html': renderPage(notFound),
+    'robots.txt': `User-agent: *\nDisallow: /api/\n\nSitemap: ${site.url}/sitemap.xml\n`,
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `<url><loc>${site.url}${u}</loc><lastmod>${site.updated}</lastmod></url>`)
+      .join('\n')}\n</urlset>\n`,
+  };
+}
+
+// 소개와 가이드는 JavaScript 없이 읽히는 HTML로 만들고, 도구만 React 앱(app.html)으로 둔다.
+export function sitePages() {
+  return {
+    name: 'site-pages',
+    config: () => ({ appType: 'mpa', build: { rollupOptions: { input: 'app.html' } } }),
+    configureServer(server) {
+      const map = files();
+      server.middlewares.use((req, res, next) => {
+        const path = req.url.split('?')[0];
+        if (path === '/app') {
+          req.url = '/app.html';
+          return next();
+        }
+        const body = map[path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1)];
+        if (!body) return next();
+        const type = path.endsWith('.xml') ? 'application/xml' : path.endsWith('.txt') ? 'text/plain' : 'text/html';
+        res.setHeader('Content-Type', `${type}; charset=utf-8`);
+        return res.end(body);
+      });
+    },
+    generateBundle() {
+      if (!site.email) this.warn('site/config.js에 문의 이메일이 없습니다. 배포하기 전에 채워 주세요.');
+      for (const [fileName, source] of Object.entries(files())) this.emitFile({ type: 'asset', fileName, source });
+    },
+  };
+}

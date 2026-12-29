@@ -15,7 +15,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture
 
-This is a React 18 app in plain JavaScript (no TypeScript), with no router or state library. It turns photos of notices and bills into family to-dos. The only backend is `functions/api/extract.js`, a Cloudflare Pages Function that calls the OpenAI Responses API; the API key must never reach client code. Entries and family members live in memory only. The root `index.html` loads `src/index.jsx`, which renders `App` in `StrictMode`.
+This is a React 18 app in plain JavaScript (no TypeScript), with no router or state library. It turns photos of notices and bills into family to-dos. The only backend is `functions/api/extract.js`, a Cloudflare Pages Function that calls the OpenAI Responses API; the API key must never reach client code. Entries and family members live in memory only. The tool lives at `/app`: `app.html` loads `src/index.jsx`, which renders `App` in `StrictMode`.
+
+Everything else (`/`, `/guide/*`, `/privacy/`, sitemap, robots, 404) is static HTML generated from `site/` by the Vite plugin `site/plugin.js`, styled by `public/site.css`. Public operator details are in `site/config.js`. AdSense code goes only on content pages (`ads: true`), never on `/app`, contact, policy or 404 pages.
 
 The project was migrated from Create React App to Vite. Vite conventions apply, not CRA's: environment variables are `import.meta.env.VITE_*` rather than `process.env.REACT_APP_*`, and files in `public/` are referenced from the root (`/favicon.ico`), not via `%PUBLIC_URL%`.
 

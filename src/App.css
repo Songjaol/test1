@@ -13,6 +13,9 @@ button.danger { color: #b3123f; }
 .sample-note { padding-block: 0 32px; }
 .dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 
+.app-links { display: flex; flex-wrap: wrap; gap: 4px 20px; padding-bottom: 32px; font-size: 14px; }
+.app-links a { padding-block: 8px; color: var(--soft); }
+
 /* 상단 메뉴 */
 .top { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
