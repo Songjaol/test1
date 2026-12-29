@@ -6,12 +6,18 @@ import Onboarding from './components/Onboarding';
 import WithdrawScreen from './components/WithdrawScreen';
 import Workspace from './components/Workspace';
 import * as db from './db';
-import { clearInvite, inviteLink, readInvite } from './invite';
+import { clearInvite, inviteLink, isMyInvite, readInvite, rememberMyInvite } from './invite';
 import { makeDemoCalendars } from './sampleData';
 import { readLoginError } from './social';
 import { supabase } from './supabase';
 
 const loginError = readLoginError(); // Supabase가 주소를 정리하기 전에 읽는다.
+const firstInvite = readInvite();
+
+// 이미 열려 있는 탭에 초대 링크를 붙여넣으면 주소의 # 뒤만 바뀌어 새로 열리지 않는다.
+window.addEventListener('hashchange', () => {
+  if (window.location.hash.startsWith('#invite=')) window.location.reload();
+});
 
 function Demo({ onLogin, message }) {
   const [calendars] = useState(makeDemoCalendars);
@@ -25,7 +31,6 @@ const store = {
   addMember: db.insertMember,
   removeMember: db.removeMember,
   rename: db.renameHousehold,
-  invite: async (id) => inviteLink(await db.createInvite(id)),
 };
 
 const logout = () => supabase.auth.signOut({ scope: 'local' });
@@ -34,6 +39,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   const [calendars, setCalendars] = useState(undefined); // undefined: 불러오는 중
   const [error, setError] = useState('');
   const [screen, setScreen] = useState(null); // 'create' | 'withdraw'
+  const [message, setMessage] = useState('');
 
   const fetchAll = useCallback(() => db.loadCalendars(user.id), [user.id]);
   const load = useCallback(async () => {
@@ -53,7 +59,27 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   const social = user.user_metadata?.name;
   const label = user.email || `${social ?? '소셜'} 계정`;
 
+  // 내가 만든 초대를 내가 열었으면 묻지 않고 넘어간다.
+  const mine = Boolean(invite) && isMyInvite(user.id, invite);
+  useEffect(() => {
+    if (!mine) return;
+    setMessage('내가 만든 초대 링크예요. 함께 쓸 사람에게 보내 주세요.');
+    onInviteDone();
+  }, [mine, onInviteDone]);
+
+  function alreadyIn() {
+    setMessage('이미 참여하고 있는 캘린더예요.');
+    onInviteDone();
+  }
+
+  async function inviteUrl(memberId) {
+    const code = await db.createInvite(memberId);
+    rememberMyInvite(user.id, code);
+    return inviteLink(code);
+  }
+
   async function open(id) {
+    setMessage('');
     rememberCalendar(id);
     onInviteDone();
     setScreen(null);
@@ -61,6 +87,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   }
 
   function close() {
+    setMessage('');
     setScreen(null);
     load();
   }
@@ -71,6 +98,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
       ? `‘${calendar.name}’에 계정이 있는 사람이 나뿐이라 모든 할 일이 지워져요. 되돌릴 수 없어요. 삭제할까요?`
       : `‘${calendar.name}’의 할 일을 더 볼 수 없고, 남은 사람이 볼 수 없는 할 일은 지워져요. 나갈까요?`;
     if (!window.confirm(warning)) return;
+    setMessage('');
     try {
       await db.leaveHousehold(calendar.id);
       await load();
@@ -93,7 +121,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
       </main>
     );
   }
-  if (calendars === undefined) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
+  if (calendars === undefined || mine) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
   if (screen === 'withdraw') return <WithdrawScreen label={label} calendars={calendars} onConfirm={withdraw} onCancel={close} />;
 
   const shared = calendars.find((c) => c.kind !== 'me');
@@ -105,6 +133,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
         first={!calendars.length}
         myName={myName}
         onInviteDone={onInviteDone}
+        onAlreadyIn={alreadyIn}
         onReady={open}
         onCancel={close}
         onLogout={logout}
@@ -115,7 +144,8 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   return (
     <Workspace
       calendars={calendars}
-      store={{ ...store, load: fetchAll }}
+      message={message}
+      store={{ ...store, invite: inviteUrl, load: fetchAll }}
       account={{
         name: myName || label.split('@')[0],
         label,
@@ -130,7 +160,7 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
 }
 
 function App() {
-  const [invite, setInvite] = useState(readInvite);
+  const [invite, setInvite] = useState(firstInvite.code);
   const [user, setUser] = useState(supabase ? undefined : null); // undefined: 로그인 여부 확인 중
   const [recovering, setRecovering] = useState(false);
   const [login, setLogin] = useState(loginError ? { notice: loginError } : null); // 로그인 화면을 열었으면 { notice }
@@ -161,7 +191,8 @@ function App() {
   if (user && recovering) return <AuthScreen start="newPassword" onDone={() => setRecovering(false)} />;
   if (user) return <Home key={user.id} user={user} invite={invite} onInviteDone={dropInvite} onWithdrawn={farewell} />;
   if (login) return <AuthScreen notice={login.notice} onCancel={() => setLogin(null)} onDone={() => setLogin(null)} />;
-  if (invite && supabase) {
+  // 링크를 눌러 들어온 때에만 먼저 묻는다. 나중에 다시 오면 로그인한 뒤에 묻는다.
+  if (invite && firstInvite.opened && supabase) {
     return (
       <AuthScreen
         start="signup"

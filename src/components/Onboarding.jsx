@@ -3,7 +3,7 @@ import { KINDS } from '../calendars';
 import { acceptInvite, createHousehold } from '../db';
 
 // 초대를 받았을 때, 처음 가입했을 때, 캘린더를 더 만들 때 보인다.
-function Onboarding({ invite, first, myName, onInviteDone, onReady, onCancel, onLogout, onWithdraw }) {
+function Onboarding({ invite, first, myName, onInviteDone, onAlreadyIn, onReady, onCancel, onLogout, onWithdraw }) {
   const [name, setName] = useState((myName ?? '').slice(0, 12));
   const [kind, setKind] = useState(KINDS[first ? 1 : 0]);
   const [title, setTitle] = useState(kind.name);
@@ -16,6 +16,10 @@ function Onboarding({ invite, first, myName, onInviteDone, onReady, onCancel, on
     try {
       await onReady(await action());
     } catch (e) {
+      if (e.cause?.message === 'already_member') {
+        onAlreadyIn();
+        return;
+      }
       setError(e.message);
       setBusy(false);
     }
