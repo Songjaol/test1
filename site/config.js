@@ -7,5 +7,5 @@ export const site = {
   databaseRegion: '일본(도쿄)', // Supabase 프로젝트를 만든 지역. 개인정보처리방침에 표시된다.
   updated: '2026-12-30',
   adsense: 'ca-pub-1194852245134614',
-  gtm: 'GTM-PQH2WG3R', // Google 태그 관리자. 이 안에 Google 애널리틱스가 연결돼 있다.
+  gtm: 'GTM-KGQLVBSD', // Google 태그 관리자. 이 안에 Google 애널리틱스가 연결돼 있다.
 };
