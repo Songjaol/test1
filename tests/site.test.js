@@ -28,6 +28,14 @@ test('광고 코드는 콘텐츠 페이지에만 있다', () => {
   for (const path of ['/contact/', '/privacy/', '/terms/']) expect(pages.find((p) => p.path === path).ads).toBeFalsy();
 });
 
+test('공유 미리보기 이미지가 모든 공개 페이지와 /app에 있고 크기가 맞는다', () => {
+  const tag = 'property="og:image" content="https://gajokcal.com/og.png"';
+  for (const page of pages) expect(renderPage(page), page.path).toContain(tag);
+  expect(readFileSync('app.html', 'utf8')).toContain(tag);
+  const png = readFileSync('public/og.png');
+  expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+});
+
 test('Google 태그는 모든 페이지에 하나씩 있다', () => {
   for (const page of [...pages, notFound]) expect(renderPage(page).match(/gtm\.js\?id=GTM-/g), page.path).toHaveLength(1);
 });

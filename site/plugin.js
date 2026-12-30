@@ -53,7 +53,14 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:title" content="${attr(page.title)}">
 <meta property="og:description" content="${attr(page.description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:locale" content="ko_KR">`}
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site.name}">
+<meta property="og:image" content="${site.url}/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="안내문 한 장이 우리 가족 할 일로">
+<meta name="twitter:card" content="summary_large_image">`}
 <meta name="google-adsense-account" content="${site.adsense}">
 <meta name="naver-site-verification" content="a59860bdd09f7ce5c5d7d468d37752553004583e">
 ${page.ads ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsense}" crossorigin="anonymous"></script>` : ''}
