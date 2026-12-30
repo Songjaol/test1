@@ -34,12 +34,22 @@ test('Google 태그는 모든 페이지에 하나씩 있다', () => {
 
 test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태그를 불러오지 않는다', () => {
   const [{ children }] = sitePages().transformIndexHtml();
-  const load = (hash) => {
+  // 태그는 화면이 뜬 뒤에 붙으므로 load 이벤트와 타이머를 바로 실행한다. later는 그 사이에 바뀐 주소다.
+  const load = (hash, later = hash) => {
     const append = vi.fn();
-    new Function('location', 'document', 'window', 'dataLayer', children)({ hash }, { createElement: () => ({}), head: { append } }, {}, []);
+    const location = { hash };
+    const onLoad = vi.fn();
+    new Function('location', 'document', 'window', 'dataLayer', 'addEventListener', 'setTimeout', children)(
+      location, { createElement: () => ({}), head: { append } }, {}, [], onLoad, (run) => run()
+    );
+    expect(append).not.toHaveBeenCalled();
+    location.hash = later;
+    onLoad.mock.calls.forEach(([, run]) => run());
     return append.mock.calls.length;
   };
   expect(load('')).toBe(1);
+  expect(load('#invite=abc', '')).toBe(0);
+  expect(load('', '#invite=abc')).toBe(0);
   expect(load('#invite=abc')).toBe(0);
   expect(load('#access_token=abc&type=recovery')).toBe(0);
 });

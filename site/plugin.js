@@ -1,3 +1,4 @@
+import { SUPABASE_URL } from '../shared/supabase.js';
 import { site } from './config.js';
 import { notFound, pages } from './pages.js';
 
@@ -22,12 +23,16 @@ const clarityTag = `<script>
   })(window, document, "clarity", "script", "${site.clarity}");
 </script>`;
 // /app 주소의 # 뒤에는 초대 코드나 로그인 토큰이 올 수 있다. 그때는 Google에 전달되지 않도록 태그를 불러오지 않는다.
+// 앱이 주소의 초대 코드를 지우기 전에 판단해야 하므로 바로 확인하고, 내려받기만 화면이 뜬 뒤로 미룬다.
 const appGoogleTag = `if (!location.hash.includes('=')) {
   ${GTAG}
-  const tag = document.createElement('script');
-  tag.async = true;
-  tag.src = '${GTM_URL}';
-  document.head.append(tag);
+  addEventListener('load', () => setTimeout(() => {
+    if (location.hash.includes('=')) return;
+    const tag = document.createElement('script');
+    tag.async = true;
+    tag.src = '${GTM_URL}';
+    document.head.append(tag);
+  }, 1000));
 }`;
 
 export function renderPage(page) {
@@ -83,7 +88,11 @@ export function sitePages() {
   return {
     name: 'site-pages',
     config: () => ({ appType: 'mpa', build: { rollupOptions: { input: 'app.html' } } }),
-    transformIndexHtml: () => [{ tag: 'script', children: appGoogleTag, injectTo: 'head-prepend' }],
+    transformIndexHtml: () => [
+      { tag: 'script', children: appGoogleTag, injectTo: 'head-prepend' },
+      // 로그인한 사람의 일정을 빨리 받도록 저장 서버에 미리 연결한다.
+      ...(SUPABASE_URL ? [{ tag: 'link', attrs: { rel: 'preconnect', href: SUPABASE_URL, crossorigin: true }, injectTo: 'head' }] : []),
+    ],
     configureServer(server) {
       const map = files();
       server.middlewares.use((req, res, next) => {

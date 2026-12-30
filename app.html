@@ -17,14 +17,15 @@
     <link rel="manifest" href="/manifest.json" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+    <!-- 글꼴을 기다리느라 첫 화면이 늦지 않도록 media를 나중에 바꾼다. onload를 비우지 않으면 끝없이 다시 불린다. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" media="print" onload="this.onload=null; this.media='all'" />
     <!-- 개인 문서를 다루는 화면이라 광고 코드를 넣지 않는다. 광고는 site/의 글 페이지에만 있다. -->
     <link rel="canonical" href="https://gajokcal.com/app" />
     <title>내 캘린더 | 가족 알림장</title>
   </head>
   <body>
     <noscript>이 앱을 쓰려면 JavaScript를 켜 주세요.</noscript>
-    <div id="root"></div>
+    <div id="root"><main class="wrap auth" role="status">불러오는 중이에요.</main></div>
   </body>
   <script type="module" src="/src/index.jsx"></script>
 </html>
