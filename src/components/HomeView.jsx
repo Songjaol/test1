@@ -24,23 +24,23 @@ function HomeView({ entries, members, onChange, onEdit, onAdd }) {
 
   return (
     <main className="wrap home">
-      <div className="home-tools">
-        <input
-          type="search"
-          aria-label="할 일 검색"
-          placeholder="할 일이나 준비물 검색"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <button onClick={onAdd}>직접 추가</button>
-      </div>
+      <p className="total">30일 안에 낼 돈 <strong>{total.toLocaleString('ko-KR')}원</strong></p>
       <div className="home-head">
         {members.length > 1 && <div className="filters" role="group" aria-label="담당자로 보기">
           {[{ id: 'all', name: '모두' }, ...members].map((m) => (
             <button key={m.id} aria-pressed={person === m.id} onClick={() => setPerson(m.id)}>{m.name}</button>
           ))}
         </div>}
-        <p className="total">30일 안에 낼 돈 <strong>{total.toLocaleString('ko-KR')}원</strong></p>
+        <div className="home-tools">
+          <input
+            type="search"
+            aria-label="할 일 검색"
+            placeholder="할 일이나 준비물 검색"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button onClick={onAdd}>직접 추가</button>
+        </div>
       </div>
       {visible.length === 0 && (
         <p className="empty">

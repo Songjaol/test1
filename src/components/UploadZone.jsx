@@ -28,7 +28,7 @@ function UploadZone({ samples, onFile, onSample }) {
 
   return (
     <section
-      className={`upload ${dragging ? 'dragging' : ''}`}
+      className={`wrap upload ${dragging ? 'dragging' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -42,7 +42,7 @@ function UploadZone({ samples, onFile, onSample }) {
         take(e.dataTransfer.files[0]);
       }}
     >
-      <div className="wrap upload-grid">
+      <div className="upload-grid">
         <div>
           <h1>안내문, 고지서, 문자 캡처를 올려 주세요</h1>
           <p>할 일, 마감일, 준비물, 금액을 정리해 캘린더에 넣어요.</p>

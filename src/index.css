@@ -3,6 +3,7 @@
   --ink: #16161a;
   --soft: #5c5c66;
   --line: #dcdce0;
+  --paper: #faf9f5;
   --yellow: #ffe14d;
   --todo: #ffe978;
   --due: #ffbdd0;
@@ -17,7 +18,7 @@
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font: 16px/1.55 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   word-break: keep-all;

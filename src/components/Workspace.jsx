@@ -10,10 +10,11 @@ import { extractItems } from '../extract';
 import { downloadIcs } from '../ics';
 import { COLORS, makeSamples } from '../sampleData';
 
+// 마지막 값은 휴대폰 하단 메뉴에 쓰는 아이콘(24x24)의 선이다.
 const TABS = [
-  ['home', '할 일'],
-  ['calendar', '캘린더'],
-  ['members', '멤버'],
+  ['home', '할 일', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12l3 3l5-6'],
+  ['calendar', '캘린더', 'M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5'],
+  ['members', '멤버', 'M9 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7M2.5 20v-1.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V20M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8a4 4 0 0 1 3.5 3.9V20'],
 ];
 
 const byDue = (a, b) => `${a.due} ${a.time}`.localeCompare(`${b.due} ${b.time}`);
@@ -220,8 +221,11 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
           <div className="wrap">
             <button className="brand" aria-label="가족 알림장 홈으로" onClick={goHome}>가족 알림장</button>
             <nav aria-label="주 메뉴">
-              {TABS.map(([id, label]) => (
-                <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>{label}</button>
+              {TABS.map(([id, label, icon]) => (
+                <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+                  {label}
+                </button>
               ))}
             </nav>
             <div className="who">

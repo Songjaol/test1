@@ -3,7 +3,7 @@ import { dDay, daysUntil, formatDate } from '../dates';
 function TaskRow({ entry, members, onChange, onEdit }) {
   const owner = members.find((m) => m.id === entry.owner);
   const left = daysUntil(entry.due);
-  const urgent = !entry.done && left <= 1;
+  const tone = entry.done || left > 7 ? '' : left <= 1 ? 'urgent' : 'soon';
 
   return (
     <li className={`task ${entry.done ? 'done' : ''}`}>
@@ -15,12 +15,17 @@ function TaskRow({ entry, members, onChange, onEdit }) {
         onChange={(e) => onChange({ ...entry, done: e.target.checked })}
       />
       <div className="task-body">
-        <button className="task-title" onClick={() => onEdit(entry)}>{entry.todo}</button>
-        <p className="meta">
-          <span className={urgent ? 'dday urgent' : 'dday'}>{entry.done ? '완료' : dDay(entry.due)}</span>
-          <span>{formatDate(entry.due)} {entry.time}</span>
-          {owner && <span><i className="dot" style={{ background: owner.color }} />{owner.name}</span>}
-        </p>
+        <div className="task-line">
+          <button className="task-title" onClick={() => onEdit(entry)}>{entry.todo}</button>
+          <span className={`dday ${tone}`}>{entry.done ? '완료' : dDay(entry.due)}</span>
+        </div>
+        <div className="task-line">
+          <p className="meta">
+            <span>{formatDate(entry.due)} {entry.time}</span>
+            {owner && <span><i className="dot" style={{ background: owner.color }} />{owner.name}</span>}
+          </p>
+          {entry.amount !== null && <strong className="money">{entry.amount.toLocaleString('ko-KR')}원</strong>}
+        </div>
         {entry.supplies.length > 0 && (
           <div className="supply-list">
             {entry.supplies.map((s) => (
@@ -41,7 +46,6 @@ function TaskRow({ entry, members, onChange, onEdit }) {
           </div>
         )}
       </div>
-      {entry.amount !== null && <strong className="money">{entry.amount.toLocaleString('ko-KR')}원</strong>}
     </li>
   );
 }
