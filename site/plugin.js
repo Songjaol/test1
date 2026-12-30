@@ -13,6 +13,14 @@ const googleTag = `<script async src="${GTM_URL}"></script>
 <script>
   ${GTAG}
 </script>`;
+// 화면 녹화와 히트맵. 가족 일정과 문서가 보이는 /app에는 절대 넣지 않는다.
+const clarityTag = `<script>
+  (function(c,l,a,r,i,t,y){
+    c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  })(window, document, "clarity", "script", "${site.clarity}");
+</script>`;
 // /app 주소의 # 뒤에는 초대 코드나 로그인 토큰이 올 수 있다. 그때는 Google에 전달되지 않도록 태그를 불러오지 않는다.
 const appGoogleTag = `if (!location.hash.includes('=')) {
   ${GTAG}
@@ -33,6 +41,7 @@ export function renderPage(page) {
 ${googleTag}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${clarityTag}
 <title>${title}</title>
 <meta name="description" content="${attr(page.description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">

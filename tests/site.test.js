@@ -43,3 +43,9 @@ test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태�
   expect(load('#invite=abc')).toBe(0);
   expect(load('#access_token=abc&type=recovery')).toBe(0);
 });
+
+test('화면을 녹화하는 Clarity는 /app에 넣지 않는다', () => {
+  for (const page of [...pages, notFound]) expect(renderPage(page).match(/clarity\.ms\/tag/g), page.path).toHaveLength(1);
+  const [{ children }] = sitePages().transformIndexHtml();
+  expect(children + readFileSync('app.html', 'utf8')).not.toContain('clarity');
+});

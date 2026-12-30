@@ -8,4 +8,5 @@ export const site = {
   updated: '2026-12-30',
   adsense: 'ca-pub-1194852245134614',
   gtm: 'GTM-KGQLVBSD', // Google 태그 관리자. 이 안에 Google 애널리틱스가 연결돼 있다.
+  clarity: '1013qii1pg3', // Microsoft Clarity. 화면을 녹화하므로 /app에는 넣지 않는다.
 };

@@ -27,7 +27,7 @@ An entry is visible only to the members listed in its `shared` array, and RLS en
 
 pdf.js is not bundled: `vite.config.js` copies it to `/pdfjs/` and `src/pdf.js` imports it from that unhashed URL, so tabs left open across a deploy keep working. Do not turn it into a normal import.
 
-Everything else (`/`, `/guide/*`, `/privacy/`, sitemap, robots, 404) is static HTML generated from `site/` by the Vite plugin `site/plugin.js`, styled by `public/site.css`. Public operator details are in `site/config.js`. AdSense code goes only on content pages (`ads: true`), never on `/app`, contact, policy or 404 pages. The Google tag (GTM container in `site/config.js`, which loads Google Analytics) goes on every page; `site/plugin.js` also injects it into `app.html`, where it is skipped when the URL hash may hold an invite code or login token.
+Everything else (`/`, `/guide/*`, `/privacy/`, sitemap, robots, 404) is static HTML generated from `site/` by the Vite plugin `site/plugin.js`, styled by `public/site.css`. Public operator details are in `site/config.js`. AdSense code goes only on content pages (`ads: true`), never on `/app`, contact, policy or 404 pages. The Google tag (GTM container in `site/config.js`, which loads Google Analytics) goes on every page; `site/plugin.js` also injects it into `app.html`, where it is skipped when the URL hash may hold an invite code or login token. Microsoft Clarity records the screen, so it goes on the static pages only, never on `/app`.
 
 The project was migrated from Create React App to Vite. Vite conventions apply, not CRA's: environment variables are `import.meta.env.VITE_*` rather than `process.env.REACT_APP_*`, and files in `public/` are referenced from the root (`/favicon.ico`), not via `%PUBLIC_URL%`.
 
