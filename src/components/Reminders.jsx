@@ -49,7 +49,7 @@ function Reminders() {
       {HELP[state] && <p className="hint">{HELP[state]}</p>}
       {(state === 'on' || state === 'off') && (
         <>
-          <p className="hint">{state === 'on' ? '이 기기에서 알림을 받고 있어요. 로그아웃하면 꺼져요.' : '잠금 화면에 할 일 이름이 보일 수 있어요. 기기마다 따로 켜 주세요.'}</p>
+          <p className="hint">{state === 'on' ? '이 기기에서 알림을 받고 있어요. 로그아웃하면 꺼져요.' : '잠금 화면에 할 일과 캘린더 이름이 보일 수 있어요. 기기마다 따로 켜 주세요.'}</p>
           <div className="actions">
             <button className={state === 'on' ? undefined : 'primary'} disabled={busy} onClick={toggle}>
               {busy ? '잠시만 기다려 주세요' : state === 'on' ? '알림 끄기' : '알림 켜기'}

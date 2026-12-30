@@ -130,7 +130,8 @@ const byPhone = Object.fromEntries(morning.flat().map((r) => [r.endpoint, r]));
 assert.equal(morning.flat().length, 2); // 동시에 불러도 한 번씩만
 assert.deepEqual([byPhone[dadPhone.endpoint].today, byPhone[dadPhone.endpoint].tomorrow], [0, 1]); // 엄마만 보는 일은 빠진다
 assert.deepEqual([byPhone[momPhone.endpoint].today, byPhone[momPhone.endpoint].tomorrow], [0, 3]); // 모든 캘린더를 합친다
-assert.equal(byPhone[momPhone.endpoint].todos.length, 3);
+assert.deepEqual(byPhone[momPhone.endpoint].todos, ['[me 캘린더] 시험', '[가족 캘린더] 시험', '[가족 캘린더] 시험']);
+assert.deepEqual(byPhone[dadPhone.endpoint].todos, ['시험']); // 캘린더가 하나면 이름을 붙이지 않는다
 await ok(mom.rpc('save_push', momPhone)); // 화면을 다시 열어도 또 보내지 않는다
 assert.deepEqual(await take('2027-01-07T08:11:00+09:00'), []);
 await ok(dad.from('entries').update({ done: true }).eq('id', together.id));
