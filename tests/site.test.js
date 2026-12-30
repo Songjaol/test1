@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { notFound, pages } from '../site/pages.js';
-import { renderPage } from '../site/plugin.js';
+import { renderPage, sitePages } from '../site/plugin.js';
 
 const adScript = 'adsbygoogle.js';
 
@@ -26,4 +26,20 @@ test('광고 코드는 콘텐츠 페이지에만 있다', () => {
   expect(renderPage(notFound)).not.toContain(adScript);
   expect(readFileSync('app.html', 'utf8')).not.toContain(adScript);
   for (const path of ['/contact/', '/privacy/', '/terms/']) expect(pages.find((p) => p.path === path).ads).toBeFalsy();
+});
+
+test('Google 태그는 모든 페이지에 하나씩 있다', () => {
+  for (const page of [...pages, notFound]) expect(renderPage(page).match(/gtm\.js\?id=GTM-/g), page.path).toHaveLength(1);
+});
+
+test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태그를 불러오지 않는다', () => {
+  const [{ children }] = sitePages().transformIndexHtml();
+  const load = (hash) => {
+    const append = vi.fn();
+    new Function('location', 'document', 'window', 'dataLayer', children)({ hash }, { createElement: () => ({}), head: { append } }, {}, []);
+    return append.mock.calls.length;
+  };
+  expect(load('')).toBe(1);
+  expect(load('#invite=abc')).toBe(0);
+  expect(load('#access_token=abc&type=recovery')).toBe(0);
 });

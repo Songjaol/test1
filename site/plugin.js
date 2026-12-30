@@ -5,6 +5,23 @@ const NAV = [['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/abou
 const FOOT = [['/about/', '소개'], ['/contact/', '문의하기'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']];
 const attr = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
 
+const GTM_URL = `https://www.googletagmanager.com/gtm.js?id=${site.gtm}`;
+const GTAG = `window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());`;
+const googleTag = `<script async src="${GTM_URL}"></script>
+<script>
+  ${GTAG}
+</script>`;
+// /app 주소의 # 뒤에는 초대 코드나 로그인 토큰이 올 수 있다. 그때는 Google에 전달되지 않도록 태그를 불러오지 않는다.
+const appGoogleTag = `if (!location.hash.includes('=')) {
+  ${GTAG}
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.src = '${GTM_URL}';
+  document.head.append(tag);
+}`;
+
 export function renderPage(page) {
   const title = page.title.includes(site.name) ? page.title : `${page.title} | ${site.name}`;
   const url = site.url + page.path;
@@ -13,6 +30,7 @@ export function renderPage(page) {
   return `<!DOCTYPE html>
 <html lang="ko">
 <head>
+${googleTag}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
@@ -56,6 +74,7 @@ export function sitePages() {
   return {
     name: 'site-pages',
     config: () => ({ appType: 'mpa', build: { rollupOptions: { input: 'app.html' } } }),
+    transformIndexHtml: () => [{ tag: 'script', children: appGoogleTag, injectTo: 'head-prepend' }],
     configureServer(server) {
       const map = files();
       server.middlewares.use((req, res, next) => {

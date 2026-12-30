@@ -104,9 +104,9 @@ const contactPage = {
 const privacy = {
   path: '/privacy/',
   title: '개인정보처리방침',
-  description: '가족 알림장이 올린 파일과 입력한 내용, 광고 쿠키를 어떻게 다루는지 설명합니다.',
+  description: '가족 알림장이 올린 파일과 입력한 내용, 방문 통계와 광고 쿠키를 어떻게 다루는지 설명합니다.',
   body: `<main class="article"><h1>개인정보처리방침</h1><p class="byline">시행일: ${site.updated}</p>
-<p class="lead">가족 알림장은 가입에 필요한 이메일과 캘린더에 넣은 일정을 저장합니다. 올린 사진과 PDF는 저장하지 않지만, 내용을 읽기 위해 OpenAI로 전송합니다. 광고가 있는 페이지에서는 Google이 쿠키를 쓸 수 있습니다.</p>
+<p class="lead">가족 알림장은 가입에 필요한 이메일과 캘린더에 넣은 일정을 저장합니다. 올린 사진과 PDF는 저장하지 않지만, 내용을 읽기 위해 OpenAI로 전송합니다. 방문 통계를 내고 광고를 보여 주기 위해 Google이 쿠키를 쓸 수 있습니다.</p>
 <h2>1. 처리하는 정보</h2><table><thead><tr><th>정보</th><th>목적</th><th>보관</th></tr></thead><tbody>
 <tr><td>올린 사진과 PDF, 파일 이름</td><td>할 일, 날짜, 준비물, 금액 추출</td><td>자체 서버에 저장하지 않음. OpenAI 보관은 아래 참고</td></tr>
 <tr><td>이메일, 암호화한 비밀번호</td><td>회원가입, 로그인, 비밀번호 재설정</td><td>계정을 삭제할 때까지</td></tr>
@@ -114,6 +114,7 @@ const privacy = {
 <tr><td>캘린더 이름, 멤버 이름(호칭), 할 일, 날짜, 준비물, 금액</td><td>목록과 달력 표시, 초대한 사람과 공유</td><td>직접 지우거나, 그 캘린더에서 계정이 있는 마지막 사람이 나갈 때까지</td></tr>
 <tr><td>날짜별 자동 추출 횟수</td><td>하루 한도 확인</td><td>약 7일이 지난 뒤 순서대로 삭제, 계정 삭제 시 함께 삭제</td></tr>
 <tr><td>IP 주소, 브라우저 정보 등 접속 정보</td><td>사이트 제공과 보안</td><td>호스팅 회사 Cloudflare의 정책에 따름</td></tr>
+<tr><td>방문한 페이지, 클릭과 스크롤 등 이용 기록, 기기와 브라우저 정보, 대략적인 지역, 쿠키 식별값</td><td>방문 통계와 사이트 개선</td><td>Google 애널리틱스의 보관 설정에 따름</td></tr>
 <tr><td>문의 이메일의 주소와 내용</td><td>답변</td><td>답변을 마치고 필요가 없어지면 삭제</td></tr></tbody></table>
 <h2>2. 외부 서비스와 국외 처리</h2>
 <h3>OpenAI</h3><p>사용자가 파일을 올리면 그 즉시 파일이 암호화된 통신으로 미국 회사 OpenAI에 전송됩니다. 가족 알림장은 응답을 저장하지 않도록 설정해 요청합니다. OpenAI는 오남용을 막기 위해 입력과 결과를 기본적으로 최대 30일 동안 보관할 수 있으며, 법적 의무나 보호 목적이 있으면 더 오래 보관할 수 있습니다. 전송을 원하지 않으면 파일을 올리지 않고 예시만 사용하세요. <a href="https://openai.com/policies/privacy-policy/" rel="noopener">OpenAI 개인정보처리방침</a></p>
@@ -121,9 +122,10 @@ const privacy = {
 <h3>Resend</h3><p>가입 확인과 비밀번호 재설정 메일을 보내는 미국 회사입니다. 메일을 보낼 때 이메일 주소와 메일 내용이 전달되며, Resend는 이 기록을 30일 동안 보관합니다. 할 일과 올린 파일은 전달하지 않습니다. 소셜 로그인으로 가입하면 이 메일을 보내지 않습니다. <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend 개인정보처리방침</a></p>
 <h3>소셜 로그인</h3><p>카카오, 네이버, Google 로그인을 고르면 해당 회사의 화면으로 이동해 로그인하고, 동의한 정보만 전달받습니다. 비밀번호는 전달받지 않습니다. 연결은 각 회사의 계정 설정에서도 끊을 수 있습니다.</p>
 <h3>Cloudflare</h3><p>사이트와 추출 요청을 전달하는 서버를 제공합니다. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare 개인정보처리방침</a></p>
+<h3>Google 애널리틱스</h3><p>캘린더 화면(/app)을 포함한 모든 페이지에서 Google 태그 관리자로 Google 애널리틱스를 불러와 방문 통계를 냅니다. 이때 위 표의 이용 기록이 쿠키 식별값과 함께 Google에 전송되어 미국 등 국외에서 처리될 수 있습니다.</p><p>원하지 않으면 <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google 애널리틱스 차단 도구</a>를 설치하거나 브라우저에서 쿠키를 막으면 됩니다. <a href="https://policies.google.com/privacy" rel="noopener">Google 개인정보처리방침</a></p>
 <h3>Google Fonts</h3><p>글꼴을 불러올 때 IP 주소와 브라우저 정보가 Google에 전달될 수 있습니다.</p>
 <h3>같은 캘린더의 멤버에게 보이는 정보</h3><p>같은 캘린더의 멤버는 캘린더 이름, 멤버 이름과, 자신이 “함께 볼 사람”에 포함된 할 일을 볼 수 있습니다. 이메일 주소와 내가 쓰는 다른 캘린더는 보이지 않습니다.</p>
-<h2 id="ads">3. 광고와 쿠키</h2><p>이 사이트는 Google AdSense를 사용합니다.</p>
+<h2 id="ads">3. 광고와 쿠키</h2><p>이 사이트는 Google AdSense와 Google 애널리틱스를 사용하며, 둘 다 쿠키를 쓸 수 있습니다.</p>
 <ul><li>Google을 포함한 제3자 공급업체는 쿠키를 사용해 사용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 게재할 수 있습니다.</li><li>Google의 광고 쿠키를 사용하면 Google과 파트너가 사용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있습니다.</li><li>사용자는 <a href="https://adssettings.google.com" rel="noopener">Google 광고 설정</a>에서 개인 맞춤 광고를 끌 수 있습니다. 다른 공급업체의 맞춤 광고 쿠키는 <a href="https://www.aboutads.info" rel="noopener">aboutads.info</a>에서 거부 방법을 볼 수 있습니다.</li><li>Google이 정보를 사용하는 방법은 <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google 파트너 사이트 안내</a>에서, 광고를 제공할 수 있는 업체는 <a href="https://support.google.com/adsense/answer/9012903" rel="noopener">Google 광고 기술 제공업체 목록</a>에서 확인할 수 있습니다.</li></ul>
 <p>브라우저 설정에서 쿠키를 지우거나 막을 수 있습니다. 막아도 문서 정리 기능은 사용할 수 있습니다. 문서를 올리는 캘린더 화면(/app)에는 광고 코드를 넣지 않습니다. 이 화면은 로그인 상태와 받은 초대를 기억하려고 브라우저 저장 공간을 사용합니다.</p>
 <h2>4. 어린이의 이용</h2><p>이 사이트는 보호자를 위한 서비스이며, 만 14세 미만은 가입할 수 없습니다. 어린이를 멤버로 추가할 때는 실명 대신 “첫째” 같은 호칭을 쓰는 것이 좋습니다. 어린이의 이름이나 학교 정보가 있는 문서는 보호자가 <a href="/guide/hide-personal-info/">해당 부분을 가리고</a> 올려 주세요.</p>
