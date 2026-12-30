@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Reminders from './Reminders';
 import { dDay } from '../dates';
 
 function MembersView({ calendar, account, onAdd, onRemove, onInvite, onRename, onShare }) {
@@ -109,6 +110,7 @@ function MembersView({ calendar, account, onAdd, onRemove, onInvite, onRename, o
           </div>
         </section>
       )}
+      {account && <Reminders />}
       {account && (
         <section className="account">
           <h2>내 계정</h2>

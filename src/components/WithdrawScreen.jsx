@@ -28,7 +28,7 @@ function WithdrawScreen({ label, calendars, onConfirm, onCancel }) {
       <h2>바로 지워져요</h2>
       <ul className="bullets">
         <li>이메일, 비밀번호, 소셜 로그인 연결 정보</li>
-        <li>자동 추출 사용 기록</li>
+        <li>자동 추출 사용 기록, 마감 알림을 받는 기기 정보</li>
         {mine.length > 0 && <li>계정이 있는 사람이 나뿐인 {names(mine)}의 모든 할 일과 멤버 이름</li>}
         {shared.length > 0 && <li>{names(shared)}에서 남은 사람이 볼 수 없는 할 일</li>}
       </ul>

@@ -7,6 +7,7 @@ import WithdrawScreen from './components/WithdrawScreen';
 import Workspace from './components/Workspace';
 import * as db from './db';
 import { clearInvite, inviteLink, isMyInvite, readInvite, rememberMyInvite } from './invite';
+import { disablePush } from './push';
 import { makeDemoCalendars } from './sampleData';
 import { readLoginError } from './social';
 import { supabase } from './supabase';
@@ -33,7 +34,11 @@ const store = {
   rename: db.renameHousehold,
 };
 
-const logout = () => supabase.auth.signOut({ scope: 'local' });
+// 함께 쓰는 기기에 할 일이 계속 뜨지 않도록 알림부터 끈다. 실패해도 로그아웃은 한다.
+async function logout() {
+  await disablePush().catch(() => {});
+  await supabase.auth.signOut({ scope: 'local' });
+}
 
 function Home({ user, invite, onInviteDone, onWithdrawn }) {
   const [calendars, setCalendars] = useState(undefined); // undefined: 불러오는 중

@@ -1,12 +1,15 @@
 // 로컬 Supabase에서 캘린더 사이의 접근 권한을 확인한다.
-// 실행: npx supabase start 후  SB_URL=... SB_KEY=... SB_SECRET=... node supabase/tests/rls.mjs
+// 실행: npx supabase start 후  SB_URL=... SB_KEY=... SB_SECRET=... node --env-file=.dev.vars supabase/tests/rls.mjs
+// .dev.vars의 VAPID_PRIVATE_KEY로 마감 알림도 확인한다.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import console from 'node:console';
 import process from 'node:process';
 import { createClient } from '@supabase/supabase-js';
+import { reminderToken } from '../../functions/api/notify.js';
 
-const { SB_URL, SB_KEY, SB_SECRET } = process.env;
+const { SB_URL, SB_KEY, SB_SECRET, VAPID_PRIVATE_KEY } = process.env;
+assert.ok(VAPID_PRIVATE_KEY, 'VAPID_PRIVATE_KEY가 필요합니다.');
 assert.match(SB_URL, /127\.0\.0\.1|localhost/, '로컬에서만 실행하세요.');
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(SB_URL, SB_SECRET, options);
@@ -100,6 +103,39 @@ assert.equal((await ok(mom.from('households').select())).length, 3);
 const many = await person('many');
 for (let i = 0; i < 20; i += 1) await make(many, 'group');
 await denied(make(many, 'group').then((d) => ({ data: d }), (error) => ({ error })), '21번째 캘린더');
+
+// 마감 알림: 볼 수 있는 할 일만, 아침 8시대에, 하루 한 번
+const push = (id, host = 'fcm.googleapis.com') => ({ endpoint: `https://${host}/${id}`, p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) });
+const [run, token] = [randomUUID(), await reminderToken(VAPID_PRIVATE_KEY)];
+const [momPhone, dadPhone] = [push(`${run}/mom`), push(`${run}/dad`)];
+await ok(mom.rpc('save_push', momPhone));
+await ok(dad.rpc('save_push', dadPhone));
+await denied(guest.rpc('save_push', push('guest')), '비로그인 알림 등록');
+for (const host of ['evil.example', 'fcm.googleapis.com.evil.example', 'evil.example/push.apple.com', 'user@evil.example']) {
+  await denied(mom.rpc('save_push', push('x', host)), `다른 서버 주소 ${host}`);
+}
+await ok(mom.rpc('save_push', push(`${run}/apple`, 'web.push.apple.com')));
+await ok(mom.rpc('remove_push', { endpoint: push(`${run}/apple`, 'web.push.apple.com').endpoint }));
+await ok(dad.rpc('remove_push', { endpoint: momPhone.endpoint })); // 남의 기기는 지워지지 않는다
+await denied(mom.schema('private').from('push_subscriptions').select(), '알림 기기 목록 조회');
+await denied(guest.rpc('take_reminders', { token: 'x' }), '토큰 없이 알림 대상 조회');
+await denied(guest.rpc('drop_push', { token: 'x', endpoints: [momPhone.endpoint] }), '토큰 없이 기기 지우기');
+await denied(mom.rpc('take_reminders', { token }), '로그인한 사용자의 알림 대상 조회');
+await ok(mom.from('entries').update({ done: false }).eq('id', together.id)); // 마감 2027-01-08
+const take = async (moment) => (await ok(guest.rpc('take_reminders', { token, moment }))).filter((r) => r.endpoint.includes(run));
+assert.deepEqual(await take('2027-01-07T09:00:00+09:00'), []); // 8시대가 아니다
+assert.deepEqual(await take('2027-01-06T08:00:00+09:00'), []); // 아직 이틀 남았다
+const morning = await Promise.all(Array.from({ length: 4 }, () => take('2027-01-07T08:10:00+09:00')));
+const byPhone = Object.fromEntries(morning.flat().map((r) => [r.endpoint, r]));
+assert.equal(morning.flat().length, 2); // 동시에 불러도 한 번씩만
+assert.deepEqual([byPhone[dadPhone.endpoint].today, byPhone[dadPhone.endpoint].tomorrow], [0, 1]); // 엄마만 보는 일은 빠진다
+assert.deepEqual([byPhone[momPhone.endpoint].today, byPhone[momPhone.endpoint].tomorrow], [0, 3]); // 모든 캘린더를 합친다
+assert.equal(byPhone[momPhone.endpoint].todos.length, 3);
+await ok(mom.rpc('save_push', momPhone)); // 화면을 다시 열어도 또 보내지 않는다
+assert.deepEqual(await take('2027-01-07T08:11:00+09:00'), []);
+await ok(dad.from('entries').update({ done: true }).eq('id', together.id));
+await ok(guest.rpc('drop_push', { token, endpoints: [momPhone.endpoint] }));
+assert.deepEqual(await take('2027-01-08T08:00:00+09:00'), []); // 끝낸 일과 없어진 기기
 
 // 하루 한도: 동시에 불러도 20번을 넘지 않는다
 const left = await Promise.all(Array.from({ length: 25 }, () => ok(late.rpc('use_extraction'))));

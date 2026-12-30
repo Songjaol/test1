@@ -2,3 +2,5 @@
 OPENAI_API_KEY=""
 # 선택: 기본 모델은 gpt-6.1-terra
 # OPENAI_MODEL="gpt-6-luna"
+# 마감 알림을 보낼 때 쓰는 비밀 키. shared/push.js의 공개 키와 짝이 맞아야 한다.
+VAPID_PRIVATE_KEY=""

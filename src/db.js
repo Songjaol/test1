@@ -4,6 +4,7 @@ const MESSAGES = {
   already_member: '이미 참여하고 있는 캘린더예요.',
   too_many_calendars: '캘린더는 20개까지 쓸 수 있어요.',
   invite_invalid: '초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아 주세요.',
+  push_unsupported: '이 브라우저의 알림은 아직 지원하지 않아요.',
   invite_not_allowed: '이 사람에게는 초대 링크를 만들 수 없어요.',
 };
 
@@ -69,4 +70,6 @@ export const renameHousehold = (id, name) => run(supabase.from('households').upd
 export const createInvite = (memberId) => run(supabase.rpc('create_invite', { for_member: memberId }));
 export const acceptInvite = (code) => run(supabase.rpc('accept_invite', { invite_code: code }));
 export const leaveHousehold = (id) => run(supabase.rpc('leave_household', { house: id }));
+export const savePush = (endpoint, p256dh, auth) => run(supabase.rpc('save_push', { endpoint, p256dh, auth }));
+export const removePush = (endpoint) => run(supabase.rpc('remove_push', { endpoint }));
 export const deleteAccount = () => run(supabase.rpc('delete_account'));
