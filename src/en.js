@@ -59,7 +59,7 @@ export default {
   '로그인하면 내 일정이 저장돼요.': 'Log in to save your own tasks.',
   '서비스 소개': 'About',
   '사용법': 'How to use (Korean)',
-  '생활 가이드': 'Guides (Korean)',
+  '생활 가이드': 'Guides',
 
   // 할 일 목록
   '지난 할 일': 'Overdue',

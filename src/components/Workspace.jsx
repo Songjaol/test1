@@ -296,7 +296,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
           )}
           {/* 이 화면의 일정이 사라지지 않도록 새 창에서 연다. */}
           <footer className="wrap app-links">
-            {[[sitePath('/'), t('서비스 소개')], ['/how-to/', t('사용법')], ['/guide/', t('생활 가이드')], [sitePath('/privacy/'), t('개인정보처리방침')], [sitePath('/terms/'), t('이용약관')]].map(
+            {[[sitePath('/'), t('서비스 소개')], ['/how-to/', t('사용법')], [sitePath('/guide/'), t('생활 가이드')], [sitePath('/privacy/'), t('개인정보처리방침')], [sitePath('/terms/'), t('이용약관')]].map(
               ([href, text]) => <a key={href} href={href} target="_blank" rel="noreferrer">{text}</a>
             )}
             {account && <LanguageSwitch />}

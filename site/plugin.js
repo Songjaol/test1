@@ -33,7 +33,7 @@ const fontCss = () =>
 
 const TEXT = {
   ko: { name: site.name, home: '/', skip: '본문으로 건너뛰기', menu: '주 메뉴', info: '사이트 정보', open: '내 캘린더 열기', app: '/app', cookies: '쿠키 설정', locale: 'ko_KR', image: '안내문 한 장이 우리 가족 할 일로', nav: NAV, foot: FOOT },
-  en: { name: site.nameEn, home: '/en/', skip: 'Skip to content', menu: 'Main menu', info: 'Site information', open: 'Open calendar', app: '/app?lang=en', cookies: 'Cookie settings', locale: 'en_US', image: 'A Korean notice turned into family tasks', nav: [], foot: [['/en/#contact', 'Contact'], ['/en/privacy/', 'Privacy Policy'], ['/en/terms/', 'Terms of Service']] },
+  en: { name: site.nameEn, home: '/en/', skip: 'Skip to content', menu: 'Main menu', info: 'Site information', open: 'Open calendar', app: '/app?lang=en', cookies: 'Cookie settings', locale: 'en_US', image: 'A Korean notice turned into family tasks', nav: [['/en/guide/', 'Guides']], foot: [['/en/#contact', 'Contact'], ['/en/privacy/', 'Privacy Policy'], ['/en/terms/', 'Terms of Service']] },
 };
 
 export function renderPage(page) {

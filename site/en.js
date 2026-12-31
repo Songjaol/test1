@@ -1,9 +1,38 @@
 // 영어 페이지. 개인정보처리방침과 이용약관은 site/pages.js의 한국어 문서와 내용이 같아야 한다.
 import { site } from './config.js';
+import { enGuides } from './enGuides.js';
 
 const mail = `<a href="mailto:${site.email}">${site.email}</a>`;
 const ext = (url, text) => `<a href="${url}" rel="noopener">${text}</a>`;
 const APP = '/app?lang=en';
+const CHECKED = '2027-01-01'; // 영어 가이드의 번호와 링크를 확인한 날
+
+const guideList = (list) =>
+  `<ul class="guide-list">${list
+    .map((g) => `<li><a href="/en/guide/${g.slug}/"><span>${g.topic}</span><strong>${g.title}</strong><p>${g.description}</p></a></li>`)
+    .join('')}</ul>`;
+
+const article = (g) => ({
+  path: `/en/guide/${g.slug}/`,
+  ko: g.ko,
+  title: g.title,
+  description: g.description,
+  ads: true,
+  body: `<main class="article"><nav class="crumb" aria-label="Breadcrumb"><a href="/en/">Home</a> › <a href="/en/guide/">Guides</a></nav>
+<h1>${g.title}</h1><p class="byline">${site.operator} · Checked <time datetime="${CHECKED}">${CHECKED}</time></p>
+${g.body}
+<h2>Sources</h2><ul>${g.sources.map(([text, url]) => `<li>${ext(url, text)}</li>`).join('')}</ul>
+<aside><h2>Read next</h2>${guideList(enGuides.filter((other) => other !== g))}</aside></main>`,
+});
+
+const guideIndex = {
+  path: '/en/guide/',
+  ko: '/guide/',
+  title: 'Guides to Korean paperwork',
+  description: 'Plain English guides to Korean school notices, bills and scam texts, with the Korean words and sentences you need.',
+  ads: true,
+  body: `<main class="wrap page"><h1>Guides to Korean paperwork</h1><p class="lead">How to read the papers and messages you get in Korea, with the Korean words to look for and sentences you can use.</p>${guideList(enGuides)}</main>`,
+};
 
 const home = {
   path: '/en/',
@@ -26,6 +55,7 @@ const home = {
 <li><strong>School and daycare notices</strong> (가정통신문): consent forms, fees and things to bring</li>
 <li><strong>Bills</strong> (고지서): the amount to pay and the due date for utilities, apartment fees and taxes</li>
 <li><strong>Text messages</strong> (문자): hospital, delivery and repair appointments</li></ul></section>
+<section class="wrap"><h2>Guides to Korean paperwork</h2>${guideList(enGuides)}</section>
 <section class="wrap faq"><h2>Questions</h2>
 <div><h3>Can I trust the result?</h3><p>Not without checking. Reading and translation are automatic and can be wrong. For payments, medical appointments and official matters, check the original or ask the sender.</p></div>
 <div><h3>Is it free?</h3><p>Yes. Each person can have up to 20 documents read per day. On busy days this may stop earlier. There is no limit on tasks you type in yourself.</p></div>
@@ -71,7 +101,7 @@ const privacy = {
 <p><button type="button" class="link" data-cookie-settings>Change your cookie choice</button></p>
 <ul><li><strong>Google Analytics</strong> makes visit statistics on all pages, including the calendar (/app). ${ext('https://policies.google.com/privacy', 'Google privacy policy')}</li>
 <li><strong>Microsoft Clarity</strong> records how pages are used as replays and heatmaps. Microsoft may use this data for its own services, including advertising. It is never loaded on the calendar (/app), where family entries and documents are shown. ${ext('https://privacy.microsoft.com/privacystatement', 'Microsoft privacy statement')}</li>
-<li><strong>Google AdSense</strong> may show ads on some Korean pages. Google and other vendors use cookies to show ads based on your visits to this and other sites. You can turn off personalised ads in ${ext('https://adssettings.google.com', 'Google Ads Settings')} and read ${ext('https://policies.google.com/technologies/partner-sites', 'how Google uses this data')}. We do not load ads in the European Economic Area, the United Kingdom or Switzerland, or on the calendar (/app).</li>
+<li><strong>Google AdSense</strong> may show ads on some article pages. Google and other vendors use cookies to show ads based on your visits to this and other sites. You can turn off personalised ads in ${ext('https://adssettings.google.com', 'Google Ads Settings')} and read ${ext('https://policies.google.com/technologies/partner-sites', 'how Google uses this data')}. We do not load ads in the European Economic Area, the United Kingdom or Switzerland, or on the calendar (/app).</li>
 <li><strong>Needed for the site to work:</strong> your browser’s storage keeps your login, a received invite, your language, the last calendar you opened and your cookie choice. This does not need consent and is not used for advertising.</li></ul>
 <p>Fonts are served from our own site, so no data goes to a font provider.</p>
 <h2>5. Your rights</h2><p>Wherever you live, you can ask us to:</p>
@@ -107,4 +137,4 @@ const terms = {
 <h2>Contact</h2><p>${mail}</p></main>`,
 };
 
-export const enPages = [home, privacy, terms].map((page) => ({ ...page, lang: 'en' }));
+export const enPages = [home, guideIndex, ...enGuides.map(article), privacy, terms].map((page) => ({ ...page, lang: 'en' }));
