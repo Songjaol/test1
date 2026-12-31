@@ -119,6 +119,7 @@ const privacy = {
 <tr><td>IP 주소, 브라우저 정보 등 접속 정보</td><td>사이트 제공과 보안, 쿠키 동의가 필요한 나라인지 확인</td><td>호스팅 회사 Cloudflare의 정책에 따름. 확인한 나라는 저장하지 않음</td></tr>
 <tr><td>방문한 페이지, 클릭과 스크롤 등 이용 기록, 기기와 브라우저 정보, 대략적인 지역, 쿠키 식별값</td><td>방문 통계와 사이트 개선</td><td>Google 애널리틱스의 보관 설정에 따름</td></tr>
 <tr><td>캘린더 화면(/app)을 뺀 페이지에서의 마우스 움직임, 클릭, 스크롤과 화면 재생 기록, 기기와 브라우저 정보, 쿠키 식별값</td><td>읽기 불편한 부분을 찾아 사이트 개선</td><td>Microsoft Clarity의 보관 기준에 따름</td></tr>
+<tr><td>연 페이지의 주소, 브라우저 종류, 화면이 뜨는 속도, 접속한 나라(쿠키와 식별값 없음)</td><td>방문 수와 속도 확인</td><td>Cloudflare 웹 분석의 보관 기준에 따름</td></tr>
 <tr><td>문의 이메일의 주소와 내용</td><td>답변</td><td>답변을 마치고 필요가 없어지면 삭제</td></tr></tbody></table>
 <h2>2. 외부 서비스와 국외 처리</h2>
 <h3>OpenAI</h3><p>사용자가 파일을 올리면 그 즉시 파일이 암호화된 통신으로 미국 회사 OpenAI에 전송됩니다. 가족 알림장은 응답을 저장하지 않도록 설정해 요청합니다. OpenAI는 오남용을 막기 위해 입력과 결과를 기본적으로 최대 30일 동안 보관할 수 있으며, 법적 의무나 보호 목적이 있으면 더 오래 보관할 수 있습니다. 전송을 원하지 않으면 파일을 올리지 않고 예시만 사용하세요. <a href="https://openai.com/policies/privacy-policy/" rel="noopener">OpenAI 개인정보처리방침</a></p>
@@ -126,7 +127,7 @@ const privacy = {
 <h3>Resend</h3><p>가입 확인과 비밀번호 재설정 메일을 보내는 미국 회사입니다. 메일을 보낼 때 이메일 주소와 메일 내용이 전달되며, Resend는 이 기록을 30일 동안 보관합니다. 할 일과 올린 파일은 전달하지 않습니다. 소셜 로그인으로 가입하면 이 메일을 보내지 않습니다. <a href="https://resend.com/legal/privacy-policy" rel="noopener">Resend 개인정보처리방침</a></p>
 <h3>알림 서비스</h3><p>마감 알림을 켜면 할 일 이름과 건수, 캘린더 이름(여러 개를 쓰는 경우)을 암호화해 브라우저 회사의 알림 서비스(Google, Apple, Mozilla, Microsoft 중 사용하는 브라우저에 해당하는 곳)를 거쳐 기기로 보냅니다. 이 회사들은 알림을 전달하지만 암호화된 내용은 읽을 수 없습니다. 알림은 기기의 잠금 화면에 보일 수 있습니다.</p>
 <h3>소셜 로그인</h3><p>카카오, 네이버, Google 로그인을 고르면 해당 회사의 화면으로 이동해 로그인하고, 동의한 정보만 전달받습니다. 비밀번호는 전달받지 않습니다. 연결은 각 회사의 계정 설정에서도 끊을 수 있습니다.</p>
-<h3>Cloudflare</h3><p>사이트와 추출 요청을 전달하는 서버를 제공합니다. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare 개인정보처리방침</a></p>
+<h3>Cloudflare</h3><p>사이트와 추출 요청을 전달하는 서버를 제공합니다. 캘린더 화면(/app)을 포함한 모든 페이지에서 Cloudflare 웹 분석으로 방문 수와 속도도 확인합니다. 이 기능은 쿠키를 쓰지 않아 쿠키 설정과 관계없이 동작하며, 할 일, 올린 파일, 초대 코드는 전달하지 않습니다. 원하지 않으면 브라우저에서 static.cloudflareinsights.com을 막으면 됩니다. <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare 개인정보처리방침</a></p>
 <h3>Google 애널리틱스</h3><p>캘린더 화면(/app)을 포함한 모든 페이지에서 Google 태그 관리자로 Google 애널리틱스를 불러와 방문 통계를 냅니다. 이때 위 표의 이용 기록이 쿠키 식별값과 함께 Google에 전송되어 미국 등 국외에서 처리될 수 있습니다.</p><p>원하지 않으면 아래 <a href="#ads">쿠키 설정</a>에서 거부하거나, <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google 애널리틱스 차단 도구</a>를 설치하거나 브라우저에서 쿠키를 막으면 됩니다. <a href="https://policies.google.com/privacy" rel="noopener">Google 개인정보처리방침</a></p>
 <h3>Microsoft Clarity</h3><p>소개와 가이드 등 일반 페이지에서 방문자가 화면을 어떻게 이용하는지 녹화 형태의 재생 기록과 히트맵으로 살펴봅니다. 이 기록은 쿠키 식별값과 함께 Microsoft에 전송되어 미국 등 국외에서 처리될 수 있으며, Microsoft는 이를 광고를 포함한 자사 서비스에 이용할 수 있습니다. 가족 일정과 문서가 보이는 캘린더 화면(/app)에는 넣지 않습니다. 원하지 않으면 아래 <a href="#ads">쿠키 설정</a>에서 거부하면 됩니다. <a href="https://privacy.microsoft.com/privacystatement" rel="noopener">Microsoft 개인정보처리방침</a></p>
 <h3>같은 캘린더의 멤버에게 보이는 정보</h3><p>같은 캘린더의 멤버는 캘린더 이름, 멤버 이름과, 자신이 “함께 볼 사람”에 포함된 할 일을 볼 수 있습니다. 이메일 주소와 내가 쓰는 다른 캘린더는 보이지 않습니다.</p>

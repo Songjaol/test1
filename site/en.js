@@ -42,7 +42,7 @@ const privacy = {
   title: 'Privacy Policy',
   description: 'How Family Notice handles uploaded files, calendar entries, visit statistics and cookies, and what rights you have.',
   body: `<main class="article"><h1>Privacy Policy</h1><p class="byline">Effective: ${site.policyUpdated}</p>
-<p class="lead">Family Notice (가족 알림장) stores the email address you sign up with and the entries you put in your calendar. We do not store uploaded photos or PDFs, but we send them to OpenAI to be read. Outside Korea, statistics, page recording and advertising cookies are used only if you agree.</p>
+<p class="lead">Family Notice (가족 알림장) stores the email address you sign up with and the entries you put in your calendar. We do not store uploaded photos or PDFs, but we send them to OpenAI to be read. Outside Korea, cookies for statistics, page recording and advertising are used only if you agree.</p>
 <h2>1. Who is responsible</h2><p>${site.operator}, an individual operator in the Republic of Korea, is responsible for your personal data (the “controller”).<br>Contact: ${mail}</p>
 <h2>2. What we process, why and for how long</h2><table><thead><tr><th>Data</th><th>Purpose and legal basis</th><th>Kept for</th></tr></thead><tbody>
 <tr><td>Uploaded photos and PDFs, file names</td><td>Finding tasks, dates, things to bring and amounts. Providing the service you ask for (contract)</td><td>Not stored by us. For OpenAI, see below</td></tr>
@@ -54,6 +54,7 @@ const privacy = {
 <tr><td>IP address, browser information and other connection data</td><td>Delivering and protecting the site, and finding your country for the cookie choice (legitimate interest in running the site safely and lawfully)</td><td>Under the policy of our host, Cloudflare. We do not store your country</td></tr>
 <tr><td>Pages visited, clicks and scrolling, device and browser information, approximate location, cookie IDs</td><td>Visit statistics (consent outside Korea)</td><td>Under our Google Analytics retention settings</td></tr>
 <tr><td>Mouse movement, clicks, scrolling and page replays on pages other than the calendar (/app), device and browser information, cookie IDs</td><td>Finding parts of the site that are hard to use (consent outside Korea)</td><td>Under Microsoft Clarity’s retention rules</td></tr>
+<tr><td>Address of the page you open, browser type, loading speed and country (no cookies or IDs)</td><td>Counting visits and checking speed (legitimate interest in keeping the site fast and working)</td><td>Under Cloudflare Web Analytics’ retention rules</td></tr>
 <tr><td>Email address and content of messages you send us</td><td>Answering you (legitimate interest in replying to requests)</td><td>Deleted once the matter is closed and they are no longer needed</td></tr></tbody></table>
 <p>You do not have to give us any data to read the site or try the examples. To have an account you need to provide an email address or use a social login. We do not make decisions about you by automated means that have legal or similarly significant effects.</p>
 <h2>3. Who receives data, and where</h2><p>The operator is in Korea and the companies below are in, or may process data in, other countries, including the United States. The level of data protection there can differ from that in your country. Data is sent over encrypted connections when you use the feature described.</p>
@@ -62,7 +63,7 @@ const privacy = {
 <h3>Resend (United States)</h3><p>Sends sign-up confirmation and password reset emails. It receives your email address and the content of the email and keeps these records for 30 days. It does not receive tasks or uploaded files. ${ext('https://resend.com/legal/privacy-policy', 'Resend privacy policy')}</p>
 <h3>Push services</h3><p>If you turn on reminders, task names, the number of tasks and calendar names are encrypted and delivered through your browser maker’s push service (Google, Apple, Mozilla or Microsoft). These companies cannot read the encrypted content. Reminders may show on your lock screen.</p>
 <h3>Social login</h3><p>If you choose Kakao, Naver or Google login, you log in on that company’s page and we receive only what you agree to share. We never receive your password.</p>
-<h3>Cloudflare</h3><p>Hosts the site and passes on requests to read documents. ${ext('https://www.cloudflare.com/privacypolicy/', 'Cloudflare privacy policy')}</p>
+<h3>Cloudflare</h3><p>Hosts the site and passes on requests to read documents. We also use Cloudflare Web Analytics on all pages, including the calendar (/app), to count visits and check speed. It does not use cookies, so it works regardless of your cookie choice. It does not receive your tasks, uploaded files or invite codes. You can object by email or block static.cloudflareinsights.com in your browser. ${ext('https://www.cloudflare.com/privacypolicy/', 'Cloudflare privacy policy')}</p>
 <h3>Google and Microsoft (statistics, page recording, ads)</h3><p>See “Cookies” below.</p>
 <h3>Members of the same calendar</h3><p>They can see the calendar name, member names and the tasks shared with them. They cannot see your email address or your other calendars.</p>
 <h2 id="cookies">4. Cookies</h2>
