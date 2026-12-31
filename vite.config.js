@@ -12,6 +12,12 @@ export default defineConfig({
     // PDF 미리보기(src/pdf.js)가 실행 중에 불러오는 pdf.js 본체, 글꼴, 디코더
     viteStaticCopy({
       targets: [
+        {
+          src: 'node_modules/@fontsource/ibm-plex-sans-kr/files/*-{400,600,700}-normal*.woff2',
+          dest: 'fonts/files',
+          rename: { stripBase: true },
+        },
+        { src: 'node_modules/@fontsource/ibm-plex-sans-kr/LICENSE', dest: 'fonts', rename: { stripBase: true } },
         ...['cmaps', 'standard_fonts', 'wasm'].map((dir) => ({
           src: `node_modules/pdfjs-dist/${dir}/*`,
           dest: 'pdfjs',

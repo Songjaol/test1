@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, vi } from 'vitest';
+import { site } from '../site/config.js';
 import { notFound, pages } from '../site/pages.js';
 import { renderPage, sitePages } from '../site/plugin.js';
 
-const adScript = 'adsbygoogle.js';
+const adScript = `data-ads="${site.adsense}"`;
 
 test('사이트 안의 모든 링크가 실제 페이지로 이어진다', () => {
   const known = new Set([...pages.map((p) => p.path), '/app']);
@@ -36,8 +37,27 @@ test('공유 미리보기 이미지가 모든 공개 페이지와 /app에 있고
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
 });
 
-test('Google 태그는 모든 페이지에 하나씩 있다', () => {
-  for (const page of [...pages, notFound]) expect(renderPage(page).match(/gtm\.js\?id=GTM-/g), page.path).toHaveLength(1);
+test('통계, 녹화, 광고 코드는 consent.js로만 불러온다', () => {
+  const direct = /googletagmanager|clarity\.ms|googlesyndication|fonts\.g/;
+  for (const page of [...pages, notFound]) {
+    const [head] = renderPage(page).split('<body>');
+    expect(head.match(/src="\/consent\.js"/g), page.path).toHaveLength(1);
+    expect(head, page.path).not.toMatch(direct);
+  }
+  const [{ children }] = sitePages().transformIndexHtml();
+  expect(children + readFileSync('app.html', 'utf8')).not.toMatch(direct);
+});
+
+test('영어 페이지는 한국어 페이지와 서로 이어진다', () => {
+  for (const page of pages.filter((p) => p.lang === 'en')) {
+    const korean = pages.find((p) => p.path === page.ko);
+    for (const html of [renderPage(page), renderPage(korean)]) {
+      expect(html).toContain(`hreflang="ko" href="${site.url}${korean.path}"`);
+      expect(html).toContain(`hreflang="en" href="${site.url}${page.path}"`);
+    }
+    expect(renderPage(page)).toContain('<html lang="en">');
+    expect(renderPage(korean)).toContain(`<a href="${page.path}" lang="en">English</a>`);
+  }
 });
 
 test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태그를 불러오지 않는다', () => {
@@ -48,7 +68,7 @@ test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태�
     const location = { hash };
     const onLoad = vi.fn();
     new Function('location', 'document', 'window', 'dataLayer', 'addEventListener', 'setTimeout', children)(
-      location, { createElement: () => ({}), head: { append } }, {}, [], onLoad, (run) => run()
+      location, { createElement: () => ({ dataset: {} }), head: { append } }, {}, [], onLoad, (run) => run()
     );
     expect(append).not.toHaveBeenCalled();
     location.hash = later;
@@ -62,8 +82,7 @@ test('/app 주소에 초대 코드나 로그인 토큰이 있으면 Google 태�
   expect(load('#access_token=abc&type=recovery')).toBe(0);
 });
 
-test('화면을 녹화하는 Clarity는 /app에 넣지 않는다', () => {
-  for (const page of [...pages, notFound]) expect(renderPage(page).match(/clarity\.ms\/tag/g), page.path).toHaveLength(1);
+test('화면을 녹화하는 Clarity와 광고는 /app에 넣지 않는다', () => {
   const [{ children }] = sitePages().transformIndexHtml();
-  expect(children + readFileSync('app.html', 'utf8')).not.toContain('clarity');
+  expect(children + readFileSync('app.html', 'utf8')).not.toMatch(/dataset\.(clarity|ads)|data-clarity|data-ads/);
 });

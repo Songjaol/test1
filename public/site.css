@@ -24,6 +24,7 @@ footer { margin-top: 64px; padding-block: 24px; border-top: 1px solid var(--line
 footer nav { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 12px; }
 footer a { padding-block: 8px; }
 footer p { margin: 0; }
+.link { padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 .hero { padding: 16px clamp(16px, 4vw, 40px) 0; }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1080px; padding: 48px 40px; border-radius: 16px; background: var(--yellow); }

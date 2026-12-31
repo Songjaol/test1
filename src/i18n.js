@@ -24,6 +24,9 @@ function detect() {
 // 페이지를 여는 동안 바뀌지 않는다. 바꾸면 새로 연다.
 export const lang = detect();
 
+// 영어판이 있는 사이트 페이지의 주소
+export const sitePath = (path) => (lang === 'en' ? `/en${path}` : path);
+
 export function setLang(next) {
   localStorage.setItem(KEY, next);
   window.location.reload();

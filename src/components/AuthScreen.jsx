@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { loadProviders, signInWith } from '../social';
 import { supabase } from '../supabase';
-import { t, tx } from '../i18n';
+import { sitePath, t, tx } from '../i18n';
 import LanguageSwitch from './LanguageSwitch';
 import SocialLogo from './SocialLogo';
 
@@ -25,7 +25,7 @@ const TEXT = {
 };
 
 const page = (href, text) => <a href={href} target="_blank" rel="noreferrer">{text}</a>;
-const LINKS = { terms: page('/terms/', t('이용약관')), privacy: page('/privacy/', t('개인정보처리방침')) };
+const LINKS = { terms: page(sitePath('/terms/'), t('이용약관')), privacy: page(sitePath('/privacy/'), t('개인정보처리방침')) };
 
 function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
   const [mode, setMode] = useState(start);

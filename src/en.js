@@ -17,8 +17,8 @@ export default {
   '추가': 'Add',
   '되돌리기': 'Undo',
   '나': 'Me',
-  '이용약관': 'Terms of Service (Korean)',
-  '개인정보처리방침': 'Privacy Policy (Korean)',
+  '이용약관': 'Terms of Service',
+  '개인정보처리방침': 'Privacy Policy',
 
   // 날짜
   '오늘': 'Today',
@@ -57,7 +57,7 @@ export default {
   '달력으로 보낼 할 일이 없어요.': 'There are no tasks to export.',
   '지금 보이는 캘린더는 예시이고, 새로고침하면 처음 상태로 돌아가요.': 'This is a sample calendar. It resets when you reload the page.',
   '로그인하면 내 일정이 저장돼요.': 'Log in to save your own tasks.',
-  '서비스 소개': 'About (Korean)',
+  '서비스 소개': 'About',
   '사용법': 'How to use (Korean)',
   '생활 가이드': 'Guides (Korean)',
 
@@ -224,11 +224,11 @@ export default {
   '이메일': 'Email',
   '비밀번호': 'Password',
   '비밀번호 (8자 이상)': 'Password (at least 8 characters)',
-  '만 14세 이상이며 {terms}과 {privacy}에 동의해요.': 'I am 14 or older and agree to the {terms} and {privacy}.',
+  '만 14세 이상이며 {terms}과 {privacy}에 동의해요.': 'I am 14 or older (or the higher minimum age where I live) and agree to the {terms} and {privacy}.',
   '다른 계정으로 로그인': 'Log in with another account',
   '또는': 'or',
   '계속하면 만 14세 이상이며 {terms}과 {privacy}에 동의하는 것으로 봐요. 다음에도 같은 방법으로 로그인해 주세요.':
-    'By continuing, you confirm that you are 14 or older and agree to the {terms} and {privacy}. Please use the same login method next time.',
+    'By continuing, you confirm that you are 14 or older (or the higher minimum age where you live) and agree to the {terms} and {privacy}. Please use the same login method next time.',
   '로그인하기': 'Log in',
   '처음이에요, 가입할게요': 'I’m new, sign me up',
   '비밀번호를 잊었어요': 'I forgot my password',
