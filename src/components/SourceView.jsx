@@ -4,7 +4,7 @@ function SourceView({ source, active }) {
   if (source.url) return <UploadedSource key={source.url} source={source} />;
 
   return (
-    <div className={`document ${active ? 'focusing' : ''}`}>
+    <div lang="ko" className={`document ${active ? 'focusing' : ''}`}>
       <span className="doc-kind">{source.kind}</span>
       <h3>{source.name}</h3>
       {source.lines.map((line, i) => (

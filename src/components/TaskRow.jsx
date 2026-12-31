@@ -1,4 +1,5 @@
 import { dDay, daysUntil, formatDate } from '../dates';
+import { money, t } from '../i18n';
 
 function TaskRow({ entry, members, onChange, onEdit }) {
   const owner = members.find((m) => m.id === entry.owner);
@@ -11,20 +12,20 @@ function TaskRow({ entry, members, onChange, onEdit }) {
         type="checkbox"
         className="check"
         checked={entry.done}
-        aria-label={`${entry.todo} 완료`}
+        aria-label={t('{name} 완료', { name: entry.todo })}
         onChange={(e) => onChange({ ...entry, done: e.target.checked })}
       />
       <div className="task-body">
         <div className="task-line">
           <button className="task-title" onClick={() => onEdit(entry)}>{entry.todo}</button>
-          <span className={`dday ${tone}`}>{entry.done ? '완료' : dDay(entry.due)}</span>
+          <span className={`dday ${tone}`}>{entry.done ? t('완료') : dDay(entry.due)}</span>
         </div>
         <div className="task-line">
           <p className="meta">
             <span>{formatDate(entry.due)} {entry.time}</span>
             {owner && <span><i className="dot" style={{ background: owner.color }} />{owner.name}</span>}
           </p>
-          {entry.amount !== null && <strong className="money">{entry.amount.toLocaleString('ko-KR')}원</strong>}
+          {entry.amount !== null && <strong className="money">{money(entry.amount)}</strong>}
         </div>
         {entry.supplies.length > 0 && (
           <div className="supply-list">

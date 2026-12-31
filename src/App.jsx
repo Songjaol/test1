@@ -6,6 +6,7 @@ import Onboarding from './components/Onboarding';
 import WithdrawScreen from './components/WithdrawScreen';
 import Workspace from './components/Workspace';
 import * as db from './db';
+import { t } from './i18n';
 import { clearInvite, inviteLink, isMyInvite, readInvite, rememberMyInvite } from './invite';
 import { disablePush } from './push';
 import { makeDemoCalendars } from './sampleData';
@@ -62,18 +63,18 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   }, [load]);
 
   const social = user.user_metadata?.name;
-  const label = user.email || `${social ?? '소셜'} 계정`;
+  const label = user.email || t('{name} 계정', { name: social ?? t('소셜') });
 
   // 내가 만든 초대를 내가 열었으면 묻지 않고 넘어간다.
   const mine = Boolean(invite) && isMyInvite(user.id, invite);
   useEffect(() => {
     if (!mine) return;
-    setMessage('내가 만든 초대 링크예요. 함께 쓸 사람에게 보내 주세요.');
+    setMessage(t('내가 만든 초대 링크예요. 함께 쓸 사람에게 보내 주세요.'));
     onInviteDone();
   }, [mine, onInviteDone]);
 
   function alreadyIn() {
-    setMessage('이미 참여하고 있는 캘린더예요.');
+    setMessage(t('이미 참여하고 있는 캘린더예요.'));
     onInviteDone();
   }
 
@@ -100,8 +101,8 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
   async function leave(calendar) {
     const alone = calendar.members.filter((m) => m.linked).length === 1;
     const warning = alone
-      ? `‘${calendar.name}’에 계정이 있는 사람이 나뿐이라 모든 할 일이 지워져요. 되돌릴 수 없어요. 삭제할까요?`
-      : `‘${calendar.name}’의 할 일을 더 볼 수 없고, 남은 사람이 볼 수 없는 할 일은 지워져요. 나갈까요?`;
+      ? t('‘{name}’에 계정이 있는 사람이 나뿐이라 모든 할 일이 지워져요. 되돌릴 수 없어요. 삭제할까요?', calendar)
+      : t('‘{name}’의 할 일을 더 볼 수 없고, 남은 사람이 볼 수 없는 할 일은 지워져요. 나갈까요?', calendar);
     if (!window.confirm(warning)) return;
     setMessage('');
     try {
@@ -122,11 +123,11 @@ function Home({ user, invite, onInviteDone, onWithdrawn }) {
     return (
       <main className="wrap auth" role="alert">
         <p>{error}</p>
-        <div className="actions"><button onClick={load}>다시 시도</button><button onClick={logout}>로그아웃</button></div>
+        <div className="actions"><button onClick={load}>{t('다시 시도')}</button><button onClick={logout}>{t('로그아웃')}</button></div>
       </main>
     );
   }
-  if (calendars === undefined || mine) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
+  if (calendars === undefined || mine) return <main className="wrap auth" role="status">{t('불러오는 중이에요.')}</main>;
   if (screen === 'withdraw') return <WithdrawScreen label={label} calendars={calendars} onConfirm={withdraw} onCancel={close} />;
 
   const shared = calendars.find((c) => c.kind !== 'me');
@@ -182,7 +183,7 @@ function App() {
   }, []);
 
   const [message, setMessage] = useState('');
-  const farewell = useCallback(() => setMessage('탈퇴했어요. 그동안 이용해 주셔서 고마워요.'), []);
+  const farewell = useCallback(() => setMessage(t('탈퇴했어요. 그동안 이용해 주셔서 고마워요.')), []);
   const dropInvite = useCallback(() => {
     clearInvite();
     setInvite(null);
@@ -192,7 +193,7 @@ function App() {
     setLogin({ notice });
   }, []);
 
-  if (user === undefined) return <main className="wrap auth" role="status">불러오는 중이에요.</main>;
+  if (user === undefined) return <main className="wrap auth" role="status">{t('불러오는 중이에요.')}</main>;
   if (user && recovering) return <AuthScreen start="newPassword" onDone={() => setRecovering(false)} />;
   if (user) return <Home key={user.id} user={user} invite={invite} onInviteDone={dropInvite} onWithdrawn={farewell} />;
   if (login) return <AuthScreen notice={login.notice} onCancel={() => setLogin(null)} onDone={() => setLogin(null)} />;
@@ -201,7 +202,7 @@ function App() {
     return (
       <AuthScreen
         start="signup"
-        notice="캘린더 초대를 받았어요. 가입하거나 로그인하면 참여할 수 있어요."
+        notice={t('캘린더 초대를 받았어요. 가입하거나 로그인하면 참여할 수 있어요.')}
         onDone={() => {}}
         onCancel={dropInvite}
       />

@@ -1,5 +1,6 @@
 // 휴대전화 기본 달력, 구글 캘린더 등에서 열 수 있는 iCalendar 파일을 만든다.
 import { addDays } from './dates';
+import { money, t } from './i18n';
 
 const escape = (text) => text.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
 const compact = (ymd) => ymd.replaceAll('-', '');
@@ -25,8 +26,8 @@ export function toIcs(entries, now = new Date()) {
   const stamp = `${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
   const events = entries.flatMap((e) => {
     const notes = [
-      e.supplies.length && `준비물: ${e.supplies.map((s) => s.name).join(', ')}`,
-      e.amount !== null && `금액: ${e.amount.toLocaleString('ko-KR')}원`,
+      e.supplies.length && t('준비물: {names}', { names: e.supplies.map((s) => s.name).join(', ') }),
+      e.amount !== null && t('금액: {amount}', { amount: money(e.amount) }),
     ].filter(Boolean);
     return [
       'BEGIN:VEVENT',
@@ -53,7 +54,7 @@ export function downloadIcs(entries) {
   const url = URL.createObjectURL(new Blob([toIcs(entries)], { type: 'text/calendar;charset=utf-8' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = '가족-알림장.ics';
+  link.download = t('가족-알림장.ics');
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

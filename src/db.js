@@ -1,17 +1,18 @@
 import { supabase } from './supabase';
+import { t } from './i18n';
 
 const MESSAGES = {
-  already_member: '이미 참여하고 있는 캘린더예요.',
-  too_many_calendars: '캘린더는 20개까지 쓸 수 있어요.',
-  invite_invalid: '초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아 주세요.',
-  push_unsupported: '이 브라우저의 알림은 아직 지원하지 않아요.',
-  invite_not_allowed: '이 사람에게는 초대 링크를 만들 수 없어요.',
+  already_member: t('이미 참여하고 있는 캘린더예요.'),
+  too_many_calendars: t('캘린더는 20개까지 쓸 수 있어요.'),
+  invite_invalid: t('초대 링크가 만료됐거나 이미 사용됐어요. 새 링크를 받아 주세요.'),
+  push_unsupported: t('이 브라우저의 알림은 아직 지원하지 않아요.'),
+  invite_not_allowed: t('이 사람에게는 초대 링크를 만들 수 없어요.'),
 };
 
 async function run(query) {
   const { data, error } = await query;
   if (error) {
-    throw new Error(MESSAGES[error.message] ?? '저장 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.', { cause: error });
+    throw new Error(MESSAGES[error.message] ?? t('저장 서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.'), { cause: error });
   }
   return data;
 }
@@ -51,7 +52,7 @@ export async function updateEntry(before, after) {
   if (!changed.length) return;
   const row = Object.fromEntries(changed.map((f) => [f, after[f]]));
   const rows = await run(supabase.from('entries').update(row).eq('id', after.id).select('id'));
-  if (!rows.length) throw new Error('다른 멤버가 이미 지운 할 일이에요.');
+  if (!rows.length) throw new Error(t('다른 멤버가 이미 지운 할 일이에요.'));
 }
 
 export const removeEntry = (id) => run(supabase.from('entries').delete().eq('id', id));

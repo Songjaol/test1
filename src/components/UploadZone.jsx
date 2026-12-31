@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 const isSupported = (file) => file.type.startsWith('image/') || file.type === 'application/pdf';
 
@@ -10,7 +11,7 @@ function UploadZone({ samples, onFile, onSample }) {
   function take(file) {
     if (!file) return;
     if (!isSupported(file)) {
-      setError('사진이나 PDF 파일만 올릴 수 있어요.');
+      setError(t('사진이나 PDF 파일만 올릴 수 있어요.'));
       return;
     }
     onFile(file);
@@ -44,27 +45,27 @@ function UploadZone({ samples, onFile, onSample }) {
     >
       <div className="upload-grid">
         <div>
-          <h1>안내문, 고지서, 문자 캡처를 올려 주세요</h1>
-          <p>할 일, 마감일, 준비물, 금액을 정리해 캘린더에 넣어요.</p>
+          <h1>{t('안내문, 고지서, 문자 캡처를 올려 주세요')}</h1>
+          <p>{t('할 일, 마감일, 준비물, 금액을 정리해 캘린더에 넣어요.')}</p>
           <button className="primary big" onClick={() => input.current.click()}>
-            사진 또는 PDF 고르기
+            {t('사진 또는 PDF 고르기')}
           </button>
           <input
             ref={input}
             type="file"
             hidden
             accept="image/*,application/pdf"
-            aria-label="파일 올리기"
+            aria-label={t('파일 올리기')}
             onChange={(e) => {
               take(e.target.files[0]);
               e.target.value = '';
             }}
           />
-          <p className="hint">파일을 끌어다 놓거나 캡처를 붙여넣어도 돼요. 올린 파일은 내용을 읽기 위해 OpenAI로 전송돼요.</p>
+          <p className="hint">{t('파일을 끌어다 놓거나 캡처를 붙여넣어도 돼요. 올린 파일은 내용을 읽기 위해 OpenAI로 전송돼요.')}</p>
           {error && <p role="alert" className="error">{error}</p>}
         </div>
         <div className="samples">
-          <p>예시로 먼저 보기</p>
+          <p>{t('예시로 먼저 보기')}</p>
           <div className="papers">
             {samples.map((s) => (
               <button key={s.id} className="paper" onClick={() => onSample(s)}>

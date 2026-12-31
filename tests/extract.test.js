@@ -33,6 +33,18 @@ test('이미지를 보내고 추출 결과를 돌려준다', async () => {
   expect(sent.store).toBe(false);
 });
 
+test('영어 화면에서 보내면 할 일은 영어로, 근거는 원문으로 요청한다', async () => {
+  fetch.mockImplementation(async () => answer([]));
+  await call({ ...image, lang: 'en' });
+  await call(image);
+  const [english, korean] = fetch.mock.calls.map(([, options]) => JSON.parse(options.body));
+  const todo = (body) => body.text.format.schema.properties.items.items.properties.todo.description;
+  expect(todo(english)).toContain('영어');
+  expect(english.input[0].content).toContain('evidence는 번역하지 않고');
+  expect(todo(korean)).toContain('한국어');
+  expect(korean.input[0].content).not.toContain('영어');
+});
+
 test('PDF는 input_file로 보낸다', async () => {
   fetch.mockResolvedValue(answer([]));
   const dataUrl = 'data:application/pdf;base64,AAAA';

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { formatDate, monthCells, parseYmd, today, toYmd } from '../dates';
+import { WEEKDAYS, formatDate, formatMonth, monthCells, parseYmd, today, toYmd } from '../dates';
+import { t } from '../i18n';
 import TaskRow from './TaskRow';
 
 function CalendarView({ entries, members, selected, onSelect, onChange, onEdit, onAdd, onExport }) {
@@ -27,13 +28,13 @@ function CalendarView({ entries, members, selected, onSelect, onChange, onEdit, 
     <main className="wrap calendar">
       <section>
         <header className="cal-head">
-          <h1>{month.getFullYear()}년 {month.getMonth() + 1}월</h1>
-          <button onClick={() => move(-1)} aria-label="이전 달">‹</button>
-          <button onClick={() => move(1)} aria-label="다음 달">›</button>
-          <button onClick={goToday}>오늘</button>
+          <h1>{formatMonth(month)}</h1>
+          <button onClick={() => move(-1)} aria-label={t('이전 달')}>‹</button>
+          <button onClick={() => move(1)} aria-label={t('다음 달')}>›</button>
+          <button onClick={goToday}>{t('오늘')}</button>
         </header>
         <div className="grid">
-          {['일', '월', '화', '수', '목', '금', '토'].map((d) => <span key={d} className="weekday">{d}</span>)}
+          {WEEKDAYS.map((d) => <span key={d} className="weekday">{d}</span>)}
           {cells.map((ymd) => {
             const d = parseYmd(ymd);
             const list = entries.filter((e) => e.due === ymd);
@@ -42,7 +43,7 @@ function CalendarView({ entries, members, selected, onSelect, onChange, onEdit, 
                 key={ymd}
                 className={`cell ${d.getMonth() !== month.getMonth() ? 'out' : ''} ${ymd === today() ? 'today' : ''}`}
                 aria-pressed={ymd === selected}
-                aria-label={`${formatDate(ymd)}, 할 일 ${list.length}건`}
+                aria-label={t('{date}, 할 일 {n}건', { date: formatDate(ymd), n: list.length })}
                 onClick={() => onSelect(ymd)}
               >
                 <b>{d.getDate()}</b>
@@ -58,16 +59,16 @@ function CalendarView({ entries, members, selected, onSelect, onChange, onEdit, 
           })}
         </div>
         <p className="export">
-          <button onClick={onExport}>다른 달력으로 내보내기</button>
-          <span className="hint">끝내지 않은 할 일을 휴대전화 달력이나 구글 캘린더에서 열 수 있는 파일로 받아요.</span>
+          <button onClick={onExport}>{t('다른 달력으로 내보내기')}</button>
+          <span className="hint">{t('끝내지 않은 할 일을 휴대전화 달력이나 구글 캘린더에서 열 수 있는 파일로 받아요.')}</span>
         </p>
       </section>
       <section className="day">
-        <h2>{formatDate(selected)} <button onClick={() => onAdd(selected)}>이날에 추가</button></h2>
+        <h2>{formatDate(selected)} <button onClick={() => onAdd(selected)}>{t('이날에 추가')}</button></h2>
         {dayEntries.length ? (
           <ul>{dayEntries.map((e) => <TaskRow key={e.id} entry={e} members={members} onChange={onChange} onEdit={onEdit} />)}</ul>
         ) : (
-          <p className="empty">이날은 할 일이 없어요.</p>
+          <p className="empty">{t('이날은 할 일이 없어요.')}</p>
         )}
       </section>
     </main>

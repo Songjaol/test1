@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { t } from '../i18n';
 
 const MAX_ZOOM = 8;
 
@@ -63,7 +64,7 @@ function Lightbox({ images, start, name, onClose }) {
     <dialog
       ref={dialog}
       className="lightbox"
-      aria-label={`${name} 크게 보기`}
+      aria-label={t('{name} 크게 보기', { name })}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -72,27 +73,27 @@ function Lightbox({ images, start, name, onClose }) {
       <div className="lightbox-bar">
         {images.length > 1 && (
           <>
-            <button type="button" onClick={() => turn(-1)} disabled={index === 0}>이전</button>
+            <button type="button" onClick={() => turn(-1)} disabled={index === 0}>{t('이전')}</button>
             <span>{index + 1} / {images.length}</span>
-            <button type="button" onClick={() => turn(1)} disabled={index === images.length - 1}>다음</button>
+            <button type="button" onClick={() => turn(1)} disabled={index === images.length - 1}>{t('다음')}</button>
           </>
         )}
-        <button type="button" onClick={() => step(1 / 1.5)} disabled={zoom <= 1} aria-label="축소">−</button>
+        <button type="button" onClick={() => step(1 / 1.5)} disabled={zoom <= 1} aria-label={t('축소')}>−</button>
         <span aria-live="polite">{Math.round(zoom * 100)}%</span>
-        <button type="button" onClick={() => step(1.5)} disabled={zoom >= MAX_ZOOM} aria-label="확대">+</button>
-        <button type="button" className="close" onClick={onClose}>닫기</button>
+        <button type="button" onClick={() => step(1.5)} disabled={zoom >= MAX_ZOOM} aria-label={t('확대')}>+</button>
+        <button type="button" className="close" onClick={onClose}>{t('닫기')}</button>
       </div>
       <div ref={stage} className="stage">
         <button
           type="button"
           className={zoom > 1 ? 'zoomed' : ''}
-          aria-label={zoom > 1 ? '원래 크기로' : '눌러서 확대'}
+          aria-label={zoom > 1 ? t('원래 크기로') : t('눌러서 확대')}
           onClick={toggle}
         >
           <img
             ref={image}
             src={images[index]}
-            alt={`${name} ${index + 1}쪽`}
+            alt={t('{name} {n}쪽', { name, n: index + 1 })}
             style={fit ? { width: fit * zoom } : undefined}
             onLoad={measure}
           />

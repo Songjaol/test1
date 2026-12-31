@@ -2,7 +2,11 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
+import { lang, t } from './i18n';
 import reportWebVitals from './reportWebVitals';
+
+document.documentElement.lang = lang;
+document.title = t('내 캘린더 | 가족 알림장');
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

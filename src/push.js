@@ -2,6 +2,7 @@
 import { PUSH_KEY } from '../shared/push';
 import { fromBase64url } from '../shared/webpush';
 import * as db from './db';
+import { t } from './i18n';
 
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
@@ -39,7 +40,7 @@ export async function enablePush() {
       new Promise((_, reject) => { setTimeout(() => reject(new Error('timeout')), 20_000); }),
     ]);
   } catch (error) {
-    throw new Error('이 브라우저에서 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.', { cause: error });
+    throw new Error(t('이 브라우저에서 알림을 켜지 못했어요. 잠시 후 다시 시도해 주세요.'), { cause: error });
   }
   try {
     await save(sub);

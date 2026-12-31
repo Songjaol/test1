@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 너는 이제 한국말로 말해
 
-UI text, error messages, code comments and test names are in Korean; commit messages are in English. `README.md` is the unmodified Codespaces template and says nothing about this app.
+UI text, error messages, code comments and test names are in Korean; commit messages are in English. The app (`/app`) is also shown in English. `README.md` is the unmodified Codespaces template and says nothing about this app.
 
 ## Commands
 
@@ -24,7 +24,9 @@ This is a React 18 app in plain JavaScript (no TypeScript), with no router or st
 
 `App.jsx` picks the screen (demo, login, onboarding, workspace). `Workspace.jsx` holds all calendar state and serves both modes: without a `store` prop it is the in-memory demo, with one every change also goes through `persist()`, which on failure shows a toast and reloads from the server. There is no realtime sync; other members' changes are fetched when the tab becomes visible again.
 
-An entry is visible only to the members listed in its `shared` array, and RLS enforces this, not just the UI. Members without an account (`user_id` null) are seats that a one-time invite link (`/app#invite=<code>`) attaches an account to. Joining, leaving and account deletion go through `security definer` RPCs. Their exception names (e.g. `invite_invalid`) are mapped to user-facing messages in `src/db.js`, so add new ones there too. A new entry field needs a migration plus `COLUMNS` in `src/db.js`; a field that is extracted also needs `SCHEMA` and `cleanItem` in `functions/api/extract.js`.
+The app has two languages, Korean and English, aimed at foreigners living in Korea (amounts stay in won, dates in Korean time). `src/i18n.js` picks the language once per page load: `?lang=en`, then the saved choice, then the browser language (search bots get Korean); switching reloads the page. Write UI text as `t('한국어 문장')` with a literal single-quoted string, or `tx()` when it contains elements, and add the English to `src/en.js` under that same sentence. The error sentences in `functions/api/extract.js` are keys too. `tests/i18n.test.js` fails on missing or unused translations and on Korean text outside `t()`. The client sends `lang` to `/api/extract`, which then writes tasks and supplies in English and keeps `evidence` in the original Korean. Entries are stored in the uploader's language only. The static pages and the reminder push text are still Korean only.
+
+An entry is visible only to the members listed in its `shared` array, and RLS enforces this, not just the UI. Members without an account (`user_id` null) are seats that a one-time invite link (`/app#invite=<code>`) attaches an account to. Joining, leaving and account deletion go through `security definer` RPCs. Their exception names (e.g. `invite_invalid`) are mapped to user-facing messages in `src/db.js`, so add new ones there too. A new entry field needs a migration plus `COLUMNS` in `src/db.js`; a field that is extracted also needs `schema()` and `cleanItem` in `functions/api/extract.js`.
 
 Deadline reminders are web push: pg_cron calls `/api/notify` every minute from 08:00 to 08:59 KST, the function gets up to 20 devices from the `take_reminders` RPC (which enforces the time window and once-a-day limit, so the endpoint needs no login) and sends through `shared/webpush.js` to `public/sw.js`. `VAPID_PRIVATE_KEY` must match `PUSH_KEY` in `shared/push.js` and the token hash in the migration; replacing it breaks every existing subscription. Logging out turns reminders off on that device.
 

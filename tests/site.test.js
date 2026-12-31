@@ -9,7 +9,7 @@ test('사이트 안의 모든 링크가 실제 페이지로 이어진다', () =>
   const known = new Set([...pages.map((p) => p.path), '/app']);
   for (const page of [...pages, notFound]) {
     const body = renderPage(page).split('<body>')[1];
-    const links = [...body.matchAll(/href="(\/[^"#]*)/g)].map((m) => m[1]);
+    const links = [...body.matchAll(/href="(\/[^"#?]*)/g)].map((m) => m[1]);
     expect(links.filter((l) => !known.has(l)), page.path).toEqual([]);
   }
 });

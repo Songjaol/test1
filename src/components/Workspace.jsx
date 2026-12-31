@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import CalendarView from './CalendarView';
 import HomeView from './HomeView';
+import LanguageSwitch from './LanguageSwitch';
 import MembersView from './MembersView';
 import ReviewScreen from './ReviewScreen';
 import UploadZone from './UploadZone';
 import { lastCalendar, rememberCalendar } from '../calendars';
 import { today } from '../dates';
 import { extractItems } from '../extract';
+import { t } from '../i18n';
 import { downloadIcs } from '../ics';
 import { COLORS, makeSamples } from '../sampleData';
 
 // 마지막 값은 휴대폰 하단 메뉴에 쓰는 아이콘(24x24)의 선이다.
 const TABS = [
-  ['home', '할 일', 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12l3 3l5-6'],
-  ['calendar', '캘린더', 'M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5'],
-  ['members', '멤버', 'M9 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7M2.5 20v-1.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V20M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8a4 4 0 0 1 3.5 3.9V20'],
+  ['home', t('할 일'), 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M8 12l3 3l5-6'],
+  ['calendar', t('캘린더'), 'M4 6h16v14H4zM4 10.5h16M8 3v5M16 3v5'],
+  ['members', t('멤버'), 'M9 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7M2.5 20v-1.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V20M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8a4 4 0 0 1 3.5 3.9V20'],
 ];
 
 const byDue = (a, b) => `${a.due} ${a.time}`.localeCompare(`${b.due} ${b.time}`);
@@ -115,7 +117,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
 
   const openFile = useCallback((file) => {
     if (onLogin) {
-      onLogin('내 문서에서 할 일을 뽑으려면 로그인해 주세요. 로그인한 뒤 파일을 다시 올리면 돼요.');
+      onLogin(t('내 문서에서 할 일을 뽑으려면 로그인해 주세요. 로그인한 뒤 파일을 다시 올리면 돼요.'));
       return;
     }
     runExtract(file, { name: file.name, url: URL.createObjectURL(file), isImage: file.type.startsWith('image/') });
@@ -125,7 +127,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
     const before = entries.find((e) => e.id === next.id);
     setEntries((es) => es.map((e) => (e.id === next.id ? next : e)));
     persist(() => store.update(before, next));
-    if (next.done && !before.done) setToast({ text: '끝낸 일로 옮겼어요.', undo: next.id });
+    if (next.done && !before.done) setToast({ text: t('끝낸 일로 옮겼어요.'), undo: next.id });
   }
 
   function undoDone(id) {
@@ -153,14 +155,14 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
       setSelected([...saved].sort(byDue)[0].due);
       setTab('calendar');
     }
-    setToast(review.editing ? '저장했어요.' : `${saved.length}건을 캘린더에 넣었어요.`);
+    setToast(review.editing ? t('저장했어요.') : t('{n}건을 캘린더에 넣었어요.', { n: saved.length }));
     setReview(null);
   }
 
   async function deleteEntry(id) {
     if (!(await persist(() => store.remove(id)))) return;
     setEntries((es) => es.filter((e) => e.id !== id));
-    setToast('삭제했어요.');
+    setToast(t('삭제했어요.'));
     setReview(null);
   }
 
@@ -175,7 +177,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
     const next = hidden.map((e) => ({ ...e, shared: [...e.shared, member.id] }));
     if (!(await persist(() => Promise.all(next.map((e, i) => store.update(hidden[i], e)))))) return;
     setEntries((es) => es.map((e) => next.find((n) => n.id === e.id) ?? e));
-    setToast(`${member.name}에게 ${next.length}건을 보여 줬어요.`);
+    setToast(t('{name}에게 {n}건을 보여 줬어요.', { name: member.name, n: next.length }));
   }
 
   async function removeMember({ id }) {
@@ -191,7 +193,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
   async function rename(name) {
     if (await persist(() => store.rename(group.id, name))) {
       patch(() => ({ name }));
-      setToast('캘린더 이름을 바꿨어요.');
+      setToast(t('캘린더 이름을 바꿨어요.'));
     }
   }
 
@@ -209,7 +211,7 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
   function exportCalendar() {
     const open = entries.filter((e) => !e.done);
     if (open.length) downloadIcs(open);
-    else setToast('달력으로 보낼 할 일이 없어요.');
+    else setToast(t('달력으로 보낼 할 일이 없어요.'));
   }
 
   const shared = { entries, members, onChange: changeEntry, onEdit: editEntry };
@@ -219,8 +221,8 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
       {!review && (
         <header className="top">
           <div className="wrap">
-            <button className="brand" aria-label="가족 알림장 홈으로" onClick={goHome}>가족 알림장</button>
-            <nav aria-label="주 메뉴">
+            <button className="brand" aria-label={t('가족 알림장 홈으로')} onClick={goHome}>{t('가족 알림장')}</button>
+            <nav aria-label={t('주 메뉴')}>
               {TABS.map(([id, label, icon]) => (
                 <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
@@ -229,14 +231,15 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
               ))}
             </nav>
             <div className="who">
-              {onLogin && <button className="text" onClick={() => onLogin()}>로그인</button>}
+              {!account && <LanguageSwitch />}
+              {onLogin && <button className="text" onClick={() => onLogin()}>{t('로그인')}</button>}
               {account && (
                 <>
-                  <button className="me" aria-label={`내 계정: ${account.name}`} title={account.label} onClick={() => setTab('members')}>
+                  <button className="me" aria-label={t('내 계정: {name}', account)} title={account.label} onClick={() => setTab('members')}>
                     <span className="avatar" aria-hidden="true">{[...account.name][0]}</span>
                     <b>{account.name}</b>
                   </button>
-                  <button className="text" onClick={account.onLogout}>로그아웃</button>
+                  <button className="text" onClick={account.onLogout}>{t('로그아웃')}</button>
                 </>
               )}
             </div>
@@ -258,12 +261,12 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
         />
       ) : (
         <>
-          <div className="wrap calendars" role="group" aria-label="캘린더 고르기">
+          <div className="wrap calendars" role="group" aria-label={t('캘린더 고르기')}>
             {groups.map((g) => (
               <button key={g.id} className={`kind-${g.kind}`} aria-pressed={g.id === group.id} onClick={() => openGroup(g.id)}>{g.name}</button>
             ))}
             {(account || onLogin) && (
-              <button className="text" onClick={account ? account.onCreate : () => onLogin('내 캘린더를 만들려면 로그인해 주세요.')}>+ 캘린더 만들기</button>
+              <button className="text" onClick={account ? account.onCreate : () => onLogin(t('내 캘린더를 만들려면 로그인해 주세요.'))}>{t('+ 캘린더 만들기')}</button>
             )}
           </div>
           {tab === 'home' && (
@@ -287,22 +290,23 @@ function Workspace({ calendars, store, account, onLogin, message = '' }) {
           )}
           {!store && (
             <p className="wrap sample-note">
-              지금 보이는 캘린더는 예시이고, 새로고침하면 처음 상태로 돌아가요.
-              {onLogin && ' 로그인하면 내 일정이 저장돼요.'}
+              {t('지금 보이는 캘린더는 예시이고, 새로고침하면 처음 상태로 돌아가요.')}
+              {onLogin && ` ${t('로그인하면 내 일정이 저장돼요.')}`}
             </p>
           )}
           {/* 이 화면의 일정이 사라지지 않도록 새 창에서 연다. */}
           <footer className="wrap app-links">
-            {[['/', '서비스 소개'], ['/how-to/', '사용법'], ['/guide/', '생활 가이드'], ['/privacy/', '개인정보처리방침'], ['/terms/', '이용약관']].map(
+            {[['/', t('서비스 소개')], ['/how-to/', t('사용법')], ['/guide/', t('생활 가이드')], ['/privacy/', t('개인정보처리방침')], ['/terms/', t('이용약관')]].map(
               ([href, text]) => <a key={href} href={href} target="_blank" rel="noreferrer">{text}</a>
             )}
+            {account && <LanguageSwitch />}
           </footer>
         </>
       )}
       <div className="toast" role="status">{toast && (
         <span>
           {toast.text ?? toast}
-          {toast.undo && <button onClick={() => undoDone(toast.undo)}>되돌리기</button>}
+          {toast.undo && <button onClick={() => undoDone(toast.undo)}>{t('되돌리기')}</button>}
         </span>
       )}</div>
     </>
