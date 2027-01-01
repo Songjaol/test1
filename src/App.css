@@ -162,6 +162,7 @@ mark.active { outline: 2px solid var(--ink); }
 button.danger.big { font-weight: 600; border-color: #b3123f; }
 .auth { max-width: 520px; }
 .auth form { display: grid; gap: 18px; margin-top: 24px; }
+.captcha { width: 100%; min-height: 65px; }
 .auth form .big { justify-self: start; }
 .auth .notice, .auth .actions { margin-top: 20px; }
 .auth h1 + p { margin-top: 12px; }

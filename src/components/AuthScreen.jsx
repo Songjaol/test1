@@ -1,11 +1,16 @@
 import { useEffect, useState } from 'react';
 import { loadProviders, signInWith } from '../social';
 import { supabase } from '../supabase';
+import { TURNSTILE_KEY } from '../../shared/turnstile';
 import { sitePath, t, tx } from '../i18n';
+import Captcha from './Captcha';
 import LanguageSwitch from './LanguageSwitch';
 import SocialLogo from './SocialLogo';
 
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_KEY || TURNSTILE_KEY;
+
 const ERRORS = {
+  captcha_failed: t('로봇이 아닌지 확인하지 못했어요. 다시 시도해 주세요.'),
   invalid_credentials: t('이메일이나 비밀번호가 맞지 않아요.'),
   email_not_confirmed: t('가입할 때 받은 메일의 확인 링크를 먼저 눌러 주세요.'),
   user_already_exists: t('이미 가입한 이메일이에요. 로그인해 주세요.'),
@@ -35,6 +40,10 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
   const [sent, setSent] = useState('');
   const [busy, setBusy] = useState(false);
   const [providers, setProviders] = useState([]);
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaFailed, setCaptchaFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const needsCaptcha = Boolean(SITE_KEY) && mode !== 'newPassword';
 
   useEffect(() => {
     let ignore = false;
@@ -66,11 +75,12 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
     setError('');
     const redirect = `${window.location.origin}/app`;
     const { auth } = supabase;
+    const captcha = captchaToken ? { captchaToken } : {};
     try {
       const { data, error: failure } = await {
-        login: () => auth.signInWithPassword({ email, password }),
-        signup: () => auth.signUp({ email, password, options: { emailRedirectTo: redirect } }),
-        reset: () => auth.resetPasswordForEmail(email, { redirectTo: redirect }),
+        login: () => auth.signInWithPassword({ email, password, options: captcha }),
+        signup: () => auth.signUp({ email, password, options: { emailRedirectTo: redirect, ...captcha } }),
+        reset: () => auth.resetPasswordForEmail(email, { redirectTo: redirect, ...captcha }),
         newPassword: () => auth.updateUser({ password }),
       }[mode]();
       if (failure) setError(ERRORS[failure.code] ?? t('처리하지 못했어요. 잠시 후 다시 시도해 주세요.'));
@@ -79,6 +89,10 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
         setSent(t('확인 메일을 보냈어요. 메일의 링크를 누르면 가입이 끝나요. 안 보이면 스팸함도 확인해 주세요. 이미 가입했다면 로그인해 주세요.'));
       } else onDone();
     } finally {
+      // 토큰은 한 번 쓰면 끝이라 새로 받는다.
+      setCaptchaToken('');
+      setCaptchaFailed(false);
+      setAttempt((n) => n + 1);
       setBusy(false);
     }
   }
@@ -120,8 +134,15 @@ function AuthScreen({ start = 'login', notice, onCancel, onDone }) {
               <span>{tx('만 14세 이상이며 {terms}과 {privacy}에 동의해요.', LINKS)}</span>
             </label>
           )}
+          {needsCaptcha && <Captcha key={attempt} siteKey={SITE_KEY} onToken={setCaptchaToken} onFail={setCaptchaFailed} />}
+          {needsCaptcha && captchaFailed && (
+            <p className="hint" role="status">
+              {t('로봇 확인을 불러오지 못했어요. 광고 차단 기능을 끄고 새로고침해 주세요.')}
+            </p>
+          )}
           {error && <p role="alert" className="error">{error}</p>}
-          <button className="primary big" disabled={busy}>{TEXT[mode].button}</button>
+          {/* 확인 창을 불러오지 못했을 때는 막지 않고 서버가 판단하게 둔다. */}
+          <button className="primary big" disabled={busy || (needsCaptcha && !captchaToken && !captchaFailed)}>{TEXT[mode].button}</button>
         </form>
       )}
       {!sent && providers.length > 0 && (mode === 'login' || mode === 'signup') && (

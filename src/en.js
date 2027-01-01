@@ -200,6 +200,9 @@ export default {
   '{name} {n}쪽': '{name}, page {n}',
 
   // 로그인
+  '로봇이 아닌지 확인하지 못했어요. 다시 시도해 주세요.': 'Couldn’t confirm that you are not a robot. Please try again.',
+  '로봇 확인을 불러오지 못했어요. 광고 차단 기능을 끄고 새로고침해 주세요.':
+    'Couldn’t load the robot check. Please turn off your ad blocker and refresh the page.',
   '이메일이나 비밀번호가 맞지 않아요.': 'The email or password is incorrect.',
   '가입할 때 받은 메일의 확인 링크를 먼저 눌러 주세요.': 'First open the confirmation link in the email you got when you signed up.',
   '이미 가입한 이메일이에요. 로그인해 주세요.': 'This email is already registered. Please log in.',
